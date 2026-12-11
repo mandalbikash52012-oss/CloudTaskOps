@@ -16,6 +16,7 @@ BASE_CONFIG = {
     "LOG_LEVEL": "WARNING",
     "SECRET_KEY": "test-only-secret-key",
     "SEED_DEMO_DATA": True,
+    "DEMO_MODE": False,
     "CSRF_ENABLED": False,
     "API_KEY": None,
 }
@@ -66,3 +67,20 @@ def secured_app(db_path):
 @pytest.fixture
 def secured_client(secured_app):
     return secured_app.test_client()
+
+
+@pytest.fixture
+def demo_app(db_path):
+    """Public read-only demonstration application."""
+    return create_app(
+        {
+            **BASE_CONFIG,
+            "DATABASE_PATH": db_path,
+            "DEMO_MODE": True,
+        }
+    )
+
+
+@pytest.fixture
+def demo_client(demo_app):
+    return demo_app.test_client()

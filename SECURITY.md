@@ -25,6 +25,7 @@ steps to reproduce, impact and any suggested fix. Do not include real secrets.
 | XSS | Jinja2 autoescaping is enabled in all templates. The frontend never inserts untrusted strings with `innerHTML`. A strict Content-Security-Policy blocks inline scripts. |
 | CSRF | All browser forms include a per-session CSRF token checked with `secrets.compare_digest`. JSON API requests are protected by the JSON content-type requirement and optional API-key authentication. |
 | API access control | Setting `API_KEY` requires the `X-API-Key` header on every `/api/*` request. `/health`, `/ready` and `/metrics` stay public so monitoring works without credentials. |
+| Read-only demo | With `DEMO_MODE=true`, every POST/PUT/PATCH/DELETE is rejected with HTTP 403 before API-key and CSRF checks; mutation controls are hidden in the UI. This is the mode used by the public Render service. |
 | Secure headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. HSTS is added for HTTPS requests. |
 | Request size | `MAX_CONTENT_LENGTH` defaults to 1 MiB; oversized bodies receive HTTP 413. |
 | Secrets | No passwords or API keys are hardcoded. All sensitive values come from environment variables and are listed (empty) in `.env.example`. `.env` is git-ignored. |
@@ -35,7 +36,7 @@ steps to reproduce, impact and any suggested fix. Do not include real secrets.
 
 ## Known limitations (honest disclosure)
 
-- There is **no user authentication or per-user authorisation**. Everyone who can reach a demo deployment can see and change all tasks. This is acceptable only for a labelled sample-data demonstration.
+- There is **no user authentication or per-user authorisation**. The public deployment is therefore kept read-only with `DEMO_MODE=true`; a writable multi-user deployment would need real access control.
 - The development default `SECRET_KEY` is insecure. Set a strong random `SECRET_KEY` before any shared deployment.
 - `API_KEY` is a single shared token, not per-user identity. Use a real identity provider for production.
 - SQLite on an ephemeral filesystem loses data on redeploy. Use PostgreSQL for durable production storage.

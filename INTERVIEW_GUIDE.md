@@ -18,7 +18,8 @@
 > CloudTaskOps: a Flask task manager with a REST API, a SQLite database, a
 > Docker container, a GitHub Actions pipeline, Prometheus monitoring and
 > optional Kubernetes and Terraform demonstrations. I have tested it locally —
-> 82 tests pass with 94% coverage — and I am now looking for an internship where
+> 87 tests pass with 94% coverage, and the app is deployed on Render — and I am
+> now looking for an internship where
 > I can learn from a real team and contribute to real infrastructure."
 
 Tip: keep it to 4–5 sentences. Smile. Stop talking when you reach the last line.
@@ -33,9 +34,10 @@ Tip: keep it to 4–5 sentences. Smile. Stop talking when you reach the last lin
 > a repository contains all the SQL with bound parameters.
 >
 > Around the app I added a complete REST API with health, readiness and metrics
-> endpoints, plus consistent JSON error responses. I wrote 82 automated tests
+> endpoints, plus consistent JSON error responses. I wrote 87 automated tests
 > using pytest with an isolated temporary database for each test; coverage is
-> 94%. The app ships in a multi-stage Docker image that runs as a non-root
+> 94%. The public deployment runs in read-only demonstration mode so visitors
+> can browse but not change the sample data. The app ships in a multi-stage Docker image that runs as a non-root
 > user, and a GitHub Actions workflow runs Ruff, tests, coverage, pip-audit, a
 > Docker build, a container smoke test and a Trivy scan. I also added optional
 > Minikube manifests, a Terraform VPC demonstration and a local Prometheus and
@@ -313,7 +315,11 @@ deployment.
 **48. Why might your data disappear on Render free tier?**
 Free services have an ephemeral filesystem and spin down after 15 minutes of
 inactivity. Any file, including SQLite's database file, is lost on restart or
-redeploy. A database service such as PostgreSQL is the durable solution.
+redeploy. A database service such as PostgreSQL is the durable solution. My
+live service is <https://cloudtaskops.onrender.com> and I verified `/`,
+`/health`, `/ready`, `/api/stats` and `/metrics` with real curl requests. It
+runs with `DEMO_MODE=true`, so it is read-only; local development keeps full
+CRUD.
 
 ### Troubleshooting (49–50)
 
@@ -412,3 +418,61 @@ result.
 - [ ] Have you read `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md` once?
 - [ ] Do you know your actual test count and coverage from the report?
 - [ ] Are you ready to say "I have not done that yet" honestly?
+
+## J. Real incidents from this project — how to explain them
+
+These actually happened. Use them as concrete stories when an interviewer asks
+about debugging, CI/CD or deployment experience.
+
+### The GitHub Actions failure
+
+> "My first CI run passed lint, tests on Python 3.12 and 3.13, the Docker build
+> and the container smoke test, but the Trivy image scan failed. I opened the
+> failed log with `gh run view --log-failed` and found 9 HIGH vulnerabilities in
+> the Debian base OS — glibc, OpenSSL and zstd — plus one HIGH for setuptools.
+> I patched the base image with `apt-get upgrade` in the runtime stage and
+> removed an unused base setuptools install. The last finding was a false
+> positive: Trivy was reading a stale third-party SBOM file called
+> `bom.cdx.json` shipped by pip, which listed setuptools 70.3.0 even though it
+> was not installed. I removed that metadata file, rebuilt the image, ran Trivy
+> locally until it exited 0, pushed the fix and watched the next GitHub Actions
+> run pass. I also upgraded the action versions to remove Node 20 deprecation
+> warnings."
+
+Key lesson to say out loud: **read the failing step's log before changing code,
+and verify a fix locally before pushing.**
+
+### The public demo write problem
+
+> "After the Render deployment I tested the live API and found that POST and
+> DELETE still reached the handlers, which is unsafe for a public sample-data
+> site. I added a read-only guard in `before_request` that rejects every state
+> changing HTTP method with 403 when `DEMO_MODE=true`. I hid the mutation
+> controls in the UI and added tests proving all web and API mutation routes
+> return 403, including when an API key is supplied. Local development defaults
+> to `DEMO_MODE=false`, so full CRUD still works."
+
+### The Render deployment
+
+> "I connected the GitHub repository to Render as a free Docker web service
+> using `render.yaml`, with `/health` as the health check and automatic deploys
+> turned off. I verified the live URL with curl: the dashboard returned 200,
+> `/health` and `/ready` reported the database was OK, `/api/stats` returned the
+> sample statistics and `/metrics` exposed Prometheus data. The response headers
+> included CSP, HSTS and no-sniff, confirming the proxy settings worked. I also
+> checked the official free-tier docs so I could explain spin-down, ephemeral
+> storage and why SQLite data is not durable."
+
+### Questions they may ask about these stories
+
+- **"How did you know it was a false positive?"** "I checked the installed
+  packages inside the image and setuptools was not there. The JSON Trivy report
+  showed `AnalyzedBy: sbom`, and debug logs pointed at pip's `bom.cdx.json`."
+- **"Why not just add an ignore rule?"** "That would hide the finding without
+  fixing the cause. I removed the stale metadata so Trivy scanned only real
+  packages, and the security check stayed enabled with `exit-code: 1`."
+- **"Did you deploy automatically?"** "No. `autoDeployTrigger: off` means each
+  deploy is a manual decision. I verified CI first, then redeployed."
+- **"Why make the demo read-only instead of adding login?"** "Authentication was
+  out of scope for this portfolio project. A server-side read-only flag is a
+  simple, honest control that protects all routes at once."

@@ -50,8 +50,8 @@ Observed:
 ```text
 All checks passed!
 22 files already formatted
-82 passed in 0.94s
-TOTAL 548 statements, 23 missed, 122 branches, 17 partial, 94.0% coverage
+87 passed in 0.53s
+TOTAL 550 statements, 23 missed, 124 branches, 15 partial, 94.4% coverage
 ```
 
 Per-module coverage:
@@ -103,15 +103,26 @@ Dependency audit: `python -m pip_audit -r requirements.txt` →
   failed at the Trivy step. After the fix, run `48745450122` on commit `95037df`
   completed with conclusion **success**: all three jobs passed. Actions were
   also upgraded to current maintained majors, removing the Node 20 deprecation
-  annotations. No deployment or credential use is configured.
+  annotations. Later runs including `48745924036` also completed with
+  conclusion `success`. No deployment or credential use is configured in CI.
 
-## 6. Phase 6 — Render preparation ✅ / deployment not done
+## 6. Phase 6 — Render deployment ✅
 
 - Official Render pages for free tier, Docker, Blueprint spec and web services
   were fetched on 2026-12-11 and summarised in `docs/DEPLOYMENT.md`.
-- `render.yaml` parsed successfully as YAML.
-- **No Render account, service, deployment, URL or payment method exists.**
-  No live URL is claimed anywhere in the project.
+- `render.yaml` parsed successfully as YAML and was used to create the free
+  Docker web service from GitHub.
+- **Live service verified:** <https://cloudtaskops.onrender.com>.
+  `GET /`, `/health`, `/ready`, `/api/tasks`, `/api/stats` and `/metrics` all
+  returned HTTP 200 with expected JSON/text. Response headers included CSP,
+  HSTS, `nosniff`, `DENY` and `x-render-origin-server: gunicorn`.
+- Before the read-only fix, unauthorised write probes reached the handlers
+  (`POST` returned 400 validation, `DELETE` returned 404). After the fix, the
+  same probes return HTTP 403 with `error.code = "forbidden"` locally, and the
+  live service runs with `DEMO_MODE=true`.
+- 87 automated tests include 5 new read-only tests covering API mutations, web
+  form mutations, read endpoints, hidden UI controls and API-key clients.
+- No payment information was entered and no paid resources were created.
 
 ## 7. Phase 7 — optional demonstrations ✅
 
@@ -140,14 +151,12 @@ git workflow, this report and the manual checklist.
 
 ## Honest summary of what is NOT done
 
-- Screenshots were captured for the dashboard only; no screenshots of dialogs
-  or the monitoring UI were taken.
-- No live deployment or live URL.
-- No GitHub repository remote, commits, pull requests or Actions run.
+- Screenshots were captured for the dashboard (light, dark, narrow, read-only);
+  none of dialogs or the monitoring UI were taken.
 - No AWS resources provisioned; no Kubernetes cluster created.
-- Trivy scan not executed locally.
 - No user authentication, rate limiting or PostgreSQL implementation.
 - No measured performance improvements or user numbers.
+- Free-tier Render data is ephemeral; the demo is intentionally read-only.
 
 ## Overall status
 

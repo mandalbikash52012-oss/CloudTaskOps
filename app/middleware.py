@@ -44,6 +44,21 @@ def register_middleware(app: Flask) -> None:
     def _start_request() -> None:
         g.request_started_at = time.monotonic()
 
+        # Public demonstration mode is strictly read-only. This runs before
+        # API-key and CSRF checks so every state-changing route — web form or
+        # JSON API — is blocked with the same clear 403 response. Local
+        # development (DEMO_MODE=false) keeps full CRUD functionality.
+        if current_app.config["DEMO_MODE"] and request.method in {
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+        }:
+            raise ForbiddenError(
+                "Demonstration mode is read-only. Changes are disabled on this "
+                "public demo. Run the project locally to test create, edit and delete."
+            )
+
         # Optional API access control. Health and readiness stay public so
         # monitoring systems do not need the API key.
         if request.path.startswith("/api"):

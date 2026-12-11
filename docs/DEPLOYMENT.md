@@ -1,8 +1,10 @@
 # Free cloud deployment on Render
 
-> **Status:** Deployment configuration is prepared. **No live deployment was
-> performed while creating this project, and no live URL is claimed.** All
-> steps below are manual actions for you to complete in your own Render account.
+> **Status:** Deployed and verified. Live service:
+> <https://cloudtaskops.onrender.com>. It runs the free Docker plan with
+> `DEMO_MODE=true`, so the public site is read-only. The steps below document
+> how the service was created and how to operate it. No paid resources were
+> used and no payment information was entered.
 
 Documentation checked against official Render sources on **2026-12-11**:
 
@@ -12,6 +14,25 @@ Documentation checked against official Render sources on **2026-12-11**:
 - <https://render.com/docs/web-services>
 
 Always re-check those pages before deploying: free-tier terms can change.
+
+## Actual deployment results (verified 2026-12-11)
+
+| Check | Command / URL | Observed result |
+|-------|---------------|-----------------|
+| Dashboard | `curl -L https://cloudtaskops.onrender.com/` | HTTP 200; CloudTaskOps branding, sample tasks and read-only notice. |
+| Health | `curl /health` | HTTP 200 `{"status":"healthy","checks":{"database":"ok"},...}` |
+| Readiness | `curl /ready` | HTTP 200 `{"status":"ready",...}` |
+| Statistics | `curl /api/stats` | HTTP 200; `total: 6`, `completed: 2`, `completion_rate: 33.3`. |
+| Task list | `curl /api/tasks` | HTTP 200; `count: 6`. |
+| Metrics | `curl /metrics` | HTTP 200 Prometheus text with `cloudtaskops_http_requests_total`. |
+| Secure headers | `curl -I /health` | CSP, HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` present; `x-render-origin-server: gunicorn`. |
+| Read-only mode | `POST /api/tasks`, `DELETE /api/tasks/999999` (probes with no data change) | HTTP 403 `{"error":{"code":"forbidden",...}}` after the read-only fix. Before the fix these returned 400/404, proving writes reached the handlers. |
+| Warm-up | First request after idle | No sleep needed at verification time; free tier may still spin down after 15 idle minutes. |
+
+**Deployment method:** Render Blueprint from the GitHub repository using
+`render.yaml`, Free compute plan, Oregon region, Docker runtime, health check
+path `/health`. Automatic deploys are disabled (`autoDeployTrigger: "off"`), so
+updates require a manual deploy from the Render dashboard.
 
 ---
 
@@ -172,5 +193,14 @@ does not wake the service. Other paths wake it normally.
 
 - No payment information was entered.
 - No paid resources were created.
-- No automatic deploy was configured (`autoDeployTrigger: "off"`).
-- No live URL is claimed in this repository until you verify one yourself.
+- No automatic deploy is configured (`autoDeployTrigger: "off"`).
+- The live URL above was verified by real HTTP requests on 2026-12-11.
+- No payment method, paid instance or persistent disk was created.
+
+## Read-only public demonstration
+
+The Render service sets `DEMO_MODE=true`. A `before_request` guard in
+`app/middleware.py` rejects POST, PUT, PATCH and DELETE with HTTP 403 before API
+key or CSRF checks, and the UI hides the "New task" button and row actions. GET
+requests (dashboard, search, filters, stats, health, metrics) work normally.
+Local development defaults to `DEMO_MODE=false`, preserving full CRUD.

@@ -1,30 +1,29 @@
 # Remaining manual steps checklist
 
-These steps require your own accounts, permission or a browser. They were
-**not** performed during project creation, and no result is claimed here.
+Most items are complete. Remaining items require your own approval, browser
+action or a future decision, and no result is claimed until observed.
 
 ## A. Git and GitHub
 
 - [x] Repository initialised and pushed to
       `https://github.com/mandalbikash52012-oss/CloudTaskOps`.
-- [x] Commits created for the initial release (`0a22c85`) and the CI fix
-      (`95037df`); no secrets, databases or Terraform state were committed.
-- [x] GitHub Actions run `48745450122` verified as **success** (all jobs green).
-- [ ] Optional: add a CI status badge to `README.md` using your repository URL.
+- [x] Commits created for the initial release, the CI fix and documentation
+      updates; no secrets, databases or Terraform state were committed.
+- [x] GitHub Actions runs verified as **success** (all jobs green), including
+      `48745450122` and `48745924036`.
+- [x] CI status badge added to `README.md`.
 
-## B. Render deployment (only when you authorise it)
+## B. Render deployment
 
-- [ ] Sign up at <https://dashboard.render.com/register> using GitHub.
-- [ ] Authorise Render access to the `cloudtaskops` repository.
-- [ ] Create the service from `render.yaml` (New → Blueprint) or manually using
-      `docs/DEPLOYMENT.md`.
-- [ ] Generate and store a strong `SECRET_KEY` (Render can generate it).
-- [ ] Decide whether to set `API_KEY`; remember it must be sent as `X-API-Key`.
-- [ ] Confirm the compute plan is **Free** and no payment method is entered.
-- [ ] Trigger the first deploy manually (`autoDeployTrigger: "off"`).
-- [ ] Verify `<url>/`, `/health`, `/ready`, `/api/stats` and `/metrics`.
-- [ ] Copy the verified live URL into `README.md` and `RESUME_PROJECT.md`.
-- [ ] Note that the service sleeps after 15 idle minutes and SQLite data resets.
+- [x] Service created from `render.yaml` on the Free Docker plan.
+- [x] Live URL verified: <https://cloudtaskops.onrender.com>.
+- [x] `/`, `/health`, `/ready`, `/api/tasks`, `/api/stats` and `/metrics`
+      verified with real HTTP requests.
+- [x] Live URL added to `README.md`, `RESUME_PROJECT.md` and deployment docs.
+- [x] Public service set to `DEMO_MODE=true` (read-only). After the final push,
+      manually redeploy from the Render dashboard because
+      `autoDeployTrigger: "off"`, then re-check the six endpoints above.
+- [ ] Rehearse the live demo explanation from `INTERVIEW_GUIDE.md` section J.
 
 ## C. Screenshots and presentation
 

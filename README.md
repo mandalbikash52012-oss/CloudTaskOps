@@ -5,11 +5,16 @@
 **Author:** Bikash Mandal · Final-year B.Tech CSE (AI & ML), SVCE(T)
 **Version:** 1.0.0 · **License:** MIT
 
+[![CI](https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/workflows/ci.yml/badge.svg)](https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/workflows/ci.yml)
+
+**Live demo (read-only):** <https://cloudtaskops.onrender.com>
+**GitHub:** <https://github.com/mandalbikash52012-oss/CloudTaskOps>
+
 > A genuine, end-to-end portfolio project built to learn and demonstrate
 > software engineering, cloud deployment, containers, CI/CD, monitoring,
-> security and technical communication. Everything in this repository was
-> written and verified locally. Nothing is claimed as deployed or passing on
-> GitHub Actions unless it was actually observed.
+> security and technical communication. Everything claimed here was actually
+> observed: automated tests run locally, GitHub Actions completed successfully,
+> and the live Render service was verified with real HTTP requests.
 
 ---
 
@@ -51,7 +56,7 @@ around it — without inventing professional experience or fake metrics.
    pinned dependencies, linting and tests.
 5. Containerise with a small, non-root, multi-stage image.
 6. Automate quality checks with GitHub Actions and security scans.
-7. Prepare a verified, free cloud-deployment configuration.
+7. Deploy on the Render free tier and verify the live service.
 8. Provide optional Kubernetes, Terraform and monitoring demonstrations.
 9. Document everything for a beginner, including interview preparation.
 
@@ -66,6 +71,8 @@ around it — without inventing professional experience or fake metrics.
 - Client-side instant search and a server-rendered fallback.
 - Input validation, friendly flash messages and confirmation before deleting.
 - Clearly labelled sample data; no real user information.
+- **Read-only public demo mode:** `DEMO_MODE=true` blocks every state-changing
+  web form and API call with HTTP 403, while local development keeps full CRUD.
 
 **UI/UX** ✅
 
@@ -233,12 +240,12 @@ Permissions are `contents: read`. **No publish, deploy or credential use is
 configured.** A manual deployment would need explicit authorisation and
 encrypted secrets.
 
-**Verified on GitHub:** run `48745450122` on commit `95037df` completed with
-conclusion `success` — both Python 3.12 and 3.13 lint/test jobs and the Docker
-build, smoke test and Trivy scan job all passed. A first run
-(`48743462559`) failed only at Trivy because of vulnerable Debian base packages
-and a stale pip SBOM; both were fixed in the image. Actions are pinned to
-current maintained majors.
+**Verified on GitHub:** runs `48745450122` (`95037df`), `48745924036`
+(`f23b185`) and later runs all completed with conclusion `success` — both Python
+3.12 and 3.13 lint/test jobs and the Docker build, smoke test and Trivy scan job
+passed. A first run (`48743462559`) failed only at Trivy because of vulnerable
+Debian base packages and a stale pip SBOM; both were fixed in the image. Actions
+are pinned to current maintained majors.
 
 ## 12. Kubernetes 🧪
 
@@ -291,6 +298,8 @@ and the dashboard was auto-provisioned in Grafana. See
 - Per-session CSRF tokens on browser forms; JSON requirement + optional API key
   for API mutations.
 - Secure response headers, HSTS on HTTPS, 1 MiB request limit.
+- Read-only public demo: `DEMO_MODE=true` rejects all mutation methods with 403
+  before API-key/CSRF checks; mutation controls are hidden in the UI.
 - No hardcoded credentials; secrets come from environment variables.
 - Non-root container, multi-stage build, pinned and audited dependencies.
 
@@ -301,45 +310,57 @@ Details and honest limitations: [`SECURITY.md`](SECURITY.md).
 Executed locally on **2026-12-11**, Python **3.15.2**, macOS `darwin arm64`:
 
 ```text
-82 passed in 0.89s
-TOTAL coverage: 94.0% (statements 548, missed 23)
+87 passed in 0.53s
+TOTAL coverage: 94.4% (statements 550, missed 23)
 ```
 
 Covered: startup, dashboard rendering, health/readiness/metrics, full CRUD
 through the API and web forms, validation failures, missing resources, SQL
 injection attempts, XSS escaping, CSRF, API keys, request-size limits, database
-schema/repository/statistics and error handling. See
+schema/repository/statistics, error handling, and **read-only demo enforcement
+on every mutation route**. See
 [`FINAL_VERIFICATION_REPORT.md`](FINAL_VERIFICATION_REPORT.md) for the full
-breakdown. The CI workflow repeats the same checks on Python 3.12 and 3.13.
+breakdown. The CI workflow repeats the same checks on Python 3.12 and 3.13 and
+has completed successfully on GitHub.
 
-## 17. Cloud deployment 🔮 / prepared ✅
+## 17. Cloud deployment ✅
 
-`render.yaml` defines one free Docker web service with a generated secret,
-`healthCheckPath: /health` and `autoDeployTrigger: "off"`. The official Render
-free-tier documentation was checked on 2026-12-11 and summarised in
-[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), including:
+**Live service:** <https://cloudtaskops.onrender.com> — a free Render Docker web
+service connected to the GitHub repository. `render.yaml` uses a generated
+secret, `healthCheckPath: /health` and `autoDeployTrigger: "off"`, so deploys
+are manual.
 
-- account creation and GitHub connection,
-- Blueprint and manual setup paths,
-- log inspection and failure troubleshooting,
-- 15-minute idle spin-down, 750 free instance hours/month,
-- ephemeral filesystem and why SQLite data is lost on restart,
-- how PostgreSQL would be used in a future version.
+Verified live on 2026-12-11 with real HTTP requests:
 
-**No account was created, no service was deployed, no payment information was
-entered, and no live URL is claimed.** See
-[`MANUAL_STEPS_CHECKLIST.md`](MANUAL_STEPS_CHECKLIST.md).
+| Endpoint | Result |
+|----------|--------|
+| `GET /` | HTTP 200, dashboard HTML with branding and sample tasks |
+| `GET /health` | HTTP 200 `{"status":"healthy","checks":{"database":"ok"}}` |
+| `GET /ready` | HTTP 200 `{"status":"ready"}` |
+| `GET /api/stats` | HTTP 200, 6 tasks, 33.3% completion rate |
+| `GET /api/tasks` | HTTP 200, 6 sample tasks |
+| `GET /metrics` | HTTP 200 Prometheus text |
+| Security headers | CSP, HSTS, `nosniff`, `DENY`, `Referrer-Policy` present |
+
+The public service runs with `DEMO_MODE=true`, so it is **read-only**: all POST,
+PUT, PATCH and DELETE requests return HTTP 403 with a structured JSON error.
+Local development uses `DEMO_MODE=false` and keeps full CRUD.
+
+Official free-tier limits are documented in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md):
+15-minute idle spin-down, 750 free instance hours/month, ephemeral filesystem
+and SQLite data loss on restart, and a possible future PostgreSQL migration.
+No payment information was entered and no paid resources were created.
 
 ## 18. Known limitations
 
-- No user authentication; anyone with the URL can change sample tasks.
+- The public demo has no user authentication; `DEMO_MODE=true` makes it
+  read-only, but a writable deployment would need real access control.
 - SQLite is single-file and unsuitable for multi-replica or durable production
   storage; free-tier restarts reset data.
 - No rate limiting, no audit trail and no per-user ownership.
 - Prometheus counters are per-process; one Gunicorn worker is used so the demo
   is consistent. Multi-worker setups need `PROMETHEUS_MULTIPROC_DIR`.
-- GitHub Actions file is written but has not run remotely (no remote repo).
-- No actual screenshots or live demo URL yet — see below.
+- Free-tier spin-down means the first request after idle can take about a minute.
 
 ## 19. Future improvements 🔮
 
@@ -359,12 +380,13 @@ Actual screenshots captured from the running application with headless Chrome:
 | Dashboard — light theme (1440 px) | ![Light dashboard](docs/screenshots/dashboard-light.png) |
 | Dashboard — dark theme (1440 px) | ![Dark dashboard](docs/screenshots/dashboard-dark.png) |
 | Narrow viewport (500 px) | ![Narrow dashboard](docs/screenshots/dashboard-narrow.png) |
+| Read-only public demo (1440 px) | ![Read-only dashboard](docs/screenshots/dashboard-readonly.png) |
 
 > Headless Chrome enforces a minimum window width of 500 px, so the narrow
 > image shows the responsive layout at that width rather than at 390 px.
 
-- **Live demo URL:** none yet. Add it here only after you personally deploy and
-  verify a real Render URL.
+- **Live demo URL (verified):** <https://cloudtaskops.onrender.com> — read-only
+  demonstration mode. For full CRUD, follow the local installation steps.
 
 ## 21. Learning and interview material
 

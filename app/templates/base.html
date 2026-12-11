@@ -55,8 +55,8 @@
       <div class="sidebar-note">
         <span class="dot dot-demo" aria-hidden="true"></span>
         <div>
-          <strong>Demonstration mode</strong>
-          <small>All tasks shown are sample data.</small>
+          <strong>{{ 'Read-only demonstration' if read_only else 'Demonstration mode' }}</strong>
+          <small>{{ 'Sample data. Changes are disabled.' if read_only else 'All tasks shown are sample data.' }}</small>
         </div>
       </div>
     </aside>
@@ -72,7 +72,7 @@
           <span>{% block page_subtitle %}Overview of your workspace{% endblock %}</span>
         </div>
         <div class="topbar-actions">
-          <span class="badge badge-demo">DEMO</span>
+          <span class="badge badge-demo">{{ 'READ-ONLY DEMO' if read_only else 'DEMO' }}</span>
           <button class="icon-button" id="theme-toggle" type="button"
                   aria-label="Switch colour theme" title="Switch light/dark theme">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>

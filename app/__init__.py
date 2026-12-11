@@ -49,9 +49,12 @@ def create_app(overrides: dict[str, Any] | None = None) -> Flask:
     app.teardown_appcontext(close_db)
 
     @app.context_processor
-    def _inject_csrf_token() -> dict[str, str]:
-        """Make the CSRF token available to every rendered template."""
-        return {"csrf_token": get_csrf_token()}
+    def _inject_template_context() -> dict[str, object]:
+        """Make the CSRF token and demo-mode flag available to templates."""
+        return {
+            "csrf_token": get_csrf_token(),
+            "read_only": bool(config.DEMO_MODE),
+        }
 
     if config.SECRET_KEY.startswith("dev-only") and not (config.DEBUG or config.TESTING):
         app.logger.warning(

@@ -11,11 +11,22 @@
     <h1 id="page-heading-title">{{ 'All tasks' if active_nav == 'tasks' else 'Good to see you, Bikash' }}</h1>
     <p>This is a demonstration workspace. Data is stored locally and is for learning purposes only.</p>
   </div>
+  {% if not read_only %}
   <button class="btn btn-primary" type="button" id="open-create">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     New task
   </button>
+  {% endif %}
 </section>
+
+{% if read_only %}
+<section class="panel notice-panel" role="status">
+  <strong>Read-only demonstration.</strong>
+  Browsing, searching and filtering work normally, but creating, editing and
+  deleting tasks are disabled on this public demo. Run the project locally to
+  try the full application.
+</section>
+{% endif %}
 
 <section class="stats-grid" aria-label="Task summary">
   <article class="stat-card">
@@ -153,6 +164,9 @@
             </span>
           </td>
           <td data-label="Actions" class="actions-col">
+            {% if read_only %}
+            <span class="muted">Read-only</span>
+            {% else %}
             <div class="row-actions">
               <form method="post" action="{{ url_for('web.toggle_complete', task_id=task.id) }}" class="inline-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -178,6 +192,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6"/></svg>
               </button>
             </div>
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -191,12 +206,15 @@
       <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
     </div>
     <h3>No tasks found</h3>
-    <p>Try changing your filters, or create a new task to get started.</p>
+    <p>Try changing your filters{% if not read_only %}, or create a new task to get started{% endif %}.</p>
+    {% if not read_only %}
     <button class="btn btn-primary" type="button" id="open-create-empty">Create your first task</button>
+    {% endif %}
   </div>
   {% endif %}
 </section>
 
+{% if not read_only %}
 <!-- Create / edit dialog -->
 <dialog class="modal" id="task-dialog" aria-labelledby="dialog-title">
   <form method="post" id="task-form" action="{{ url_for('web.create_task') }}">
@@ -260,5 +278,6 @@
     </div>
   </form>
 </dialog>
+{% endif %}
 
 {% endblock %}

@@ -16,12 +16,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Centralised structured JSON error handling and JSON request logging.
 - CSRF protection, optional API-key access control, secure headers and a
   1 MiB request-body limit.
+- Read-only public demonstration mode: `DEMO_MODE=true` rejects every mutation
+  method with HTTP 403 and hides mutation controls in the UI.
 - Prometheus metrics: request counts, latency, error rate and uptime.
-- Pytest suite with 82 tests and branch coverage reporting.
+- Pytest suite with 87 tests and branch coverage reporting.
 - Multi-stage, non-root Dockerfile, Docker Compose stack and health check.
 - GitHub Actions CI: Ruff, pytest, coverage gate, pip-audit, Docker build,
   container smoke test and Trivy image scan.
-- Render deployment configuration (`render.yaml`) and deployment guide.
+- Render deployment configuration (`render.yaml`), deployment guide and a
+  verified free live service with read-only public demonstration mode.
 - Optional Minikube manifests, Terraform demonstration and local Prometheus/
   Grafana stack with an importable dashboard and alert rules.
 - README, architecture/API/deployment/troubleshooting docs, interview guide,
@@ -38,6 +41,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 - Dependency audit at build time; container image scanning in CI.
+- Public deployment protected by read-only mode; all mutation routes verified
+  to return 403 while local development retains full CRUD.
 
 ## Planned (not implemented)
 - PostgreSQL persistence, user authentication and per-user task ownership.

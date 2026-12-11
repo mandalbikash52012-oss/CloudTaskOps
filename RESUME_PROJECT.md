@@ -23,12 +23,16 @@ Prometheus monitoring and optional Kubernetes and Terraform demonstrations.
   and a documented REST API with health, readiness and Prometheus metrics
   endpoints.
 - Built an isolated SQLite data layer using parameterised queries and a
-  service/repository architecture, then verified 82 automated pytest tests with
-  94.0% statement coverage on macOS ARM64.
+  service/repository architecture, then verified 87 automated pytest tests with
+  94.4% statement coverage on macOS ARM64.
 - Containerised the application using a multi-stage, non-root Docker image with
   health checks and Docker Compose persistence, and added a GitHub Actions
   pipeline for Ruff linting, pytest coverage, pip-audit, image build, container
   smoke testing and Trivy scanning.
+- Deployed the Docker image to a free Render web service with a health check,
+  environment-based configuration and verified live HTTP responses; enforced a
+  read-only public demonstration mode that rejects all mutation requests with
+  HTTP 403 while preserving full local CRUD functionality.
 - Added optional Minikube manifests with liveness/readiness probes and a
   restricted security context, a Terraform VPC/EC2 demonstration validated with
   `terraform validate`, and a local Prometheus/Grafana stack verified with
@@ -48,8 +52,8 @@ logging, unit and integration testing, technical documentation
 
 ## Links
 
-- GitHub repository: `[ADD GITHUB URL AFTER CREATING THE REMOTE REPOSITORY]`
-- Live deployment: `[ADD RENDER URL ONLY AFTER VERIFYING IT LIVE]`
+- GitHub repository: <https://github.com/mandalbikash52012-oss/CloudTaskOps>
+- Live deployment (read-only demo): <https://cloudtaskops.onrender.com>
 
 ## LinkedIn project description
 
@@ -57,10 +61,11 @@ I built CloudTaskOps, a cloud-native task management and DevOps monitoring
 platform, to bring together the tools I was learning into one working system.
 The application uses Flask, SQLite and a modern responsive dashboard, and
 exposes a documented REST API with health, readiness and Prometheus metrics
-endpoints. I added 82 automated tests with 94% coverage, a multi-stage non-root
+endpoints. I added 87 automated tests with 94% coverage, a multi-stage non-root
 Docker image, a GitHub Actions pipeline with dependency and container security
-scanning, optional Kubernetes and Terraform demonstrations, and a local
-Prometheus/Grafana dashboard. The project taught me how application code,
+scanning, optional Kubernetes and Terraform demonstrations, a local
+Prometheus/Grafana dashboard, and a verified free Render deployment in read-only
+public demonstration mode. The project taught me how application code,
 testing, containers, CI/CD and observability fit together — and how to explain
 and troubleshoot each layer. I am now looking for an internship where I can
 apply and extend these skills with a real team.
@@ -71,5 +76,6 @@ apply and extend these skills with a real team.
 
 - Do not write "improved performance by X%" — no such measurement was made.
 - Do not write "used by N users" — the project has only demonstration data.
-- Do not claim a live URL or a green GitHub Actions badge until both truly exist.
+- The live URL and green CI badge above were verified on 2026-12-11; do not add
+  new claims without verifying them first.
 - Do not list paid cloud resources as deployed — Terraform was only validated.

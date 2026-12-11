@@ -87,6 +87,6 @@ flowchart TB
 |--------|--------|-------|
 | Local Python | Implemented and verified | `python run.py` on port 5000. |
 | Docker / Compose | Implemented and verified | Port 8000, persistent volume, non-root user. |
-| Render free web service | Configuration prepared | Not deployed here; manual action required. |
+| Render free web service | Deployed and verified | <https://cloudtaskops.onrender.com>, read-only demo mode. |
 | Minikube | Optional demonstration | One replica, PVC, probes, security context. |
 | AWS via Terraform | Demonstration only | Never applied in this project. |
