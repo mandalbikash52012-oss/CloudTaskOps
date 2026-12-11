@@ -1,9 +1,13 @@
 # Release notes — CloudTaskOps v1.0.0
 
-**Status: authorised for publication after CI verification.** Version `1.0.0`
-is appropriate because the repository has no prior tags or releases and the
-application already reports `1.0.0`. The tag and GitHub release are created
-only after the upgraded workflow completes successfully on GitHub.
+**Status: published as v1.0.0 on 2026-12-11 after GitHub Actions verification.**
+Version `1.0.0` is appropriate because the repository had no prior tags or
+releases and the application already reports `1.0.0`.
+
+Verified GitHub runs: PR run `48832050530` and the `main` push run
+`48832581150` both completed with `conclusion: success`. All four jobs passed;
+the CI reports recorded 91 tests with 0 failures, 0 pip-audit vulnerabilities,
+0 Trivy HIGH/CRITICAL findings and a CycloneDX SBOM with 2800 components.
 
 **Date prepared:** 2026-12-11 · **Branch:** `engineering-upgrade`
 
