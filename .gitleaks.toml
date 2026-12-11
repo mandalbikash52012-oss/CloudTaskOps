@@ -1,0 +1,21 @@
+# Gitleaks configuration for CloudTaskOps.
+#
+# The default rule set is kept intact. The only allowlist entries below are
+# exact, local-only documentation commands that the "curl auth" heuristics
+# mistake for credentials. No real secret is ignored. Historical commits are
+# scanned too, so the old literal examples are covered here as well.
+
+title = "CloudTaskOps gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Illustrative local curl commands in documentation"
+# The default target is the extracted secret; these patterns describe the full
+# match, so target the match explicitly.
+regexTarget = "match"
+regexes = [
+  '''X-API-Key: (YOUR_TOKEN|\$API_KEY|REDACTED)''',
+  '''-u (admin:admin|\$GRAFANA_ADMIN_USER:\$GRAFANA_ADMIN_PASSWORD|REDACTED)''',
+]

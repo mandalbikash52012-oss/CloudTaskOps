@@ -28,7 +28,7 @@ Run the same checks CI runs:
 ```bash
 ruff format --check app tests run.py wsgi.py
 ruff check app tests run.py wsgi.py
-python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=90
 docker build -t cloudtaskops:local .
 ```
 

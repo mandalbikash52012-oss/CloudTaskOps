@@ -44,6 +44,13 @@ def register_middleware(app: Flask) -> None:
     def _start_request() -> None:
         g.request_started_at = time.monotonic()
 
+        # A reverse proxy terminates TLS on Render, so ProxyFix makes
+        # request.is_secure accurate. Mark the session cookie Secure only for
+        # HTTPS requests (and never for plain local HTTP), unless an explicit
+        # SESSION_COOKIE_SECURE value was requested.
+        if current_app.config["SESSION_COOKIE_SECURE_AUTO"]:
+            current_app.config["SESSION_COOKIE_SECURE"] = request.is_secure
+
         # Public demonstration mode is strictly read-only. This runs before
         # API-key and CSRF checks so every state-changing route — web form or
         # JSON API — is blocked with the same clear 403 response. Local
@@ -63,8 +70,10 @@ def register_middleware(app: Flask) -> None:
         # monitoring systems do not need the API key.
         if request.path.startswith("/api"):
             expected_key = current_app.config.get("API_KEY")
-            if expected_key and request.headers.get("X-API-Key") != expected_key:
-                raise ForbiddenError("Invalid or missing API key.")
+            if expected_key:
+                supplied_key = request.headers.get("X-API-Key", "")
+                if not secrets.compare_digest(str(supplied_key), str(expected_key)):
+                    raise ForbiddenError("Invalid or missing API key.")
 
         # CSRF protection applies to browser form submissions. JSON API calls
         # are exempt because a browser cannot forge a JSON cross-origin request

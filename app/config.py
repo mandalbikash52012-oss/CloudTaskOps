@@ -51,10 +51,19 @@ class Config:
     SEED_DEMO_DATA: bool = True
     METRICS_ENABLED: bool = True
     SECURE_HEADERS_ENABLED: bool = True
+    # Cookie flags are explicit rather than relying on Flask defaults.
+    # SESSION_COOKIE_SECURE is auto-detected from the (proxy-aware) request
+    # scheme unless SESSION_COOKIE_SECURE_AUTO is disabled; see middleware.py.
+    SESSION_COOKIE_SECURE: bool = False
+    SESSION_COOKIE_SECURE_AUTO: bool = True
+    SESSION_COOKIE_HTTPONLY: bool = True
+    SESSION_COOKIE_SAMESITE: str = "Lax"
 
 
 def load_config(overrides: dict[str, Any] | None = None) -> Config:
     """Build a :class:`Config` from the environment, then apply overrides."""
+    # An explicitly supplied SESSION_COOKIE_SECURE wins over auto-detection.
+    secure_cookie_explicit = os.getenv("SESSION_COOKIE_SECURE") is not None
     config = Config(
         SECRET_KEY=os.getenv("SECRET_KEY", Config.SECRET_KEY),
         DATABASE_PATH=os.getenv("DATABASE_PATH", Config.DATABASE_PATH),
@@ -68,6 +77,12 @@ def load_config(overrides: dict[str, Any] | None = None) -> Config:
         SEED_DEMO_DATA=_env_bool("SEED_DEMO_DATA", True),
         METRICS_ENABLED=_env_bool("METRICS_ENABLED", True),
         SECURE_HEADERS_ENABLED=_env_bool("SECURE_HEADERS_ENABLED", True),
+        SESSION_COOKIE_SECURE=_env_bool("SESSION_COOKIE_SECURE", False),
+        SESSION_COOKIE_SECURE_AUTO=_env_bool(
+            "SESSION_COOKIE_SECURE_AUTO", not secure_cookie_explicit
+        ),
+        SESSION_COOKIE_HTTPONLY=_env_bool("SESSION_COOKIE_HTTPONLY", True),
+        SESSION_COOKIE_SAMESITE=os.getenv("SESSION_COOKIE_SAMESITE", "Lax").strip() or "Lax",
     )
     return replace(config, **overrides) if overrides else config
 

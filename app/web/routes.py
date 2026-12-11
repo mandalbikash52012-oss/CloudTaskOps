@@ -7,6 +7,8 @@ API remains available for programmatic clients.
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from ..errors import ValidationError
@@ -14,6 +16,22 @@ from ..services.task_service import TaskService
 
 web_bp = Blueprint("web", __name__)
 service = TaskService()
+
+
+def _safe_redirect_url(candidate: str | None, fallback: str) -> str:
+    """Allow only same-origin (or relative) redirect targets.
+
+    ``Referer`` is supplied by the browser and can be influenced by a third-party
+    page, so it must not be followed blindly after a state-changing form.
+    """
+    if not candidate:
+        return fallback
+    target = urlparse(candidate)
+    current = urlparse(request.url)
+    if target.scheme or target.netloc:
+        if target.scheme != current.scheme or target.netloc != current.netloc:
+            return fallback
+    return candidate
 
 
 def _flash_error(exc: ValidationError) -> None:
@@ -101,7 +119,7 @@ def toggle_complete(task_id: int):
         flash(message, "success")
     except ValidationError as exc:
         _flash_error(exc)
-    return redirect(request.referrer or url_for("web.tasks_view"))
+    return redirect(_safe_redirect_url(request.referrer, url_for("web.tasks_view")))
 
 
 @web_bp.post("/tasks/<int:task_id>/delete")

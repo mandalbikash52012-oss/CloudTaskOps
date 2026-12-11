@@ -1,206 +1,278 @@
-# Free cloud deployment on Render
+# Deployment guide
 
-> **Status:** Deployed and verified. Live service:
-> <https://cloudtaskops.onrender.com>. It runs the free Docker plan with
-> `DEMO_MODE=true`, so the public site is read-only. The steps below document
-> how the service was created and how to operate it. No paid resources were
-> used and no payment information was entered.
+CloudTaskOps can run in four ways: locally with Python, locally with Docker
+Compose, on a free Render web service, or as optional Kubernetes and Terraform
+demonstrations. This guide explains how to start each one and what to expect.
 
-Documentation checked against official Render sources on **2026-12-11**:
+> **Scope and honesty:** no paid resources were created and no payment information
+> was entered during this project. CI **does not deploy** anything — it only
+> checks, builds an image locally and scans it. All deployment is manual. The
+> public Render service is a read-only demonstration, not a production service.
+
+Get a portable copy of the code first:
+
+```bash
+git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git cloudtaskops
+cd cloudtaskops
+```
+
+Related reading: [architecture](ARCHITECTURE.md), [API guide](API.md),
+[monitoring](MONITORING.md), [troubleshooting](TROUBLESHOOTING.md) and the
+[runbook](RUNBOOK.md).
+
+## Cloud deployment flow
+
+Render deploys manually; CI only validates the same source. The diagram shows
+the boundary between automated checks and a human decision.
+
+```mermaid
+flowchart TB
+    Dev[Developer commits on a branch] --> PR[Pull request to main]
+    PR --> CI[GitHub Actions: lint, tests, scans, build, smoke test]
+    CI --> Review[Human reviews checks and diff]
+    Review -->|Approved| Merge[Merge into main]
+    Merge --> Manual[Human triggers Render deploy from dashboard]
+    Manual --> Build[Render builds Docker image from render.yaml]
+    Build --> Secret[Render generates SECRET_KEY; DEMO_MODE=true]
+    Secret --> Live[Free Docker web service at cloudtaskops.onrender.com]
+    Live --> Verify[Verify /health, /ready and read-only 403]
+    Verify --> Rollback[Manual rollback: redeploy previous commit/image]
+    CI -.->|No automatic deploy| Manual
+```
+
+---
+
+## 1. Run locally with Python
+
+This is the fastest way to develop and the only mode with full create/edit/delete
+behaviour by default.
+
+```bash
+python3 --version                  # 3.12 or newer
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env               # only if .env does not exist yet
+python run.py
+curl -i http://127.0.0.1:5000/health
+```
+
+Open <http://127.0.0.1:5000>. `run.py` binds to **127.0.0.1** on port 5000 by
+default. It uses Flask's built-in server, which is fine for development but not
+for sharing. The app writes its SQLite file to `instance/cloudtaskops.db`.
+
+To change the port or bind address: `PORT=5001 python run.py` or
+`HOST=0.0.0.0 python run.py` (only when you intend network access and have added
+your own access controls).
+
+**Why this works:** the virtual environment isolates dependencies, and `.env`
+supplies configuration without putting secrets in source code. The template
+[`.env.example`](../.env.example) documents every setting.
+
+---
+
+## 2. Run locally with Docker Compose
+
+The compose file builds the same multi-stage image used in CI and on Render. It
+keeps the app on **127.0.0.1:8000** so the demo cannot be reached from the local
+network.
+
+```bash
+docker --version
+cp .env.example .env                          # if .env is missing
+docker compose config -q                      # validate the file
+docker compose up -d --build
+docker compose ps
+docker compose logs -f app
+curl -i http://127.0.0.1:8000/health
+curl -i http://127.0.0.1:8000/ready
+```
+
+The database lives in the named volume `task-data`, mounted at `/app/instance`,
+so it survives container restarts on your machine. The container runs Gunicorn
+as the non-root user `appuser` with **one worker and four threads**; one worker
+keeps in-process Prometheus metrics consistent. The image is tagged
+`cloudtaskops:local`.
+
+Useful commands:
+
+```bash
+docker compose down                           # stop, keep the volume
+docker compose down -v                        # stop and delete the volume/data
+docker exec cloudtaskops-app whoami           # prints appuser
+docker volume ls                              # look for task-data
+```
+
+**Why this works:** the `ports` entry maps loopback port 8000 to the container,
+while Gunicorn inside the container listens on `0.0.0.0:${PORT}`. That lets the
+same image work locally and on Render, where the platform injects its own `PORT`.
+
+---
+
+## 3. Deploy on Render (free Docker web service)
+
+Documentation was checked against official Render pages on 2026-12-11:
 
 - <https://render.com/docs/free>
 - <https://render.com/docs/docker>
 - <https://render.com/docs/blueprint-spec>
 - <https://render.com/docs/web-services>
 
-Always re-check those pages before deploying: free-tier terms can change.
+Re-check those pages before deploying: free-tier terms can change.
 
-## Actual deployment results (verified 2026-12-11)
+### 3.1 What gets deployed
 
-| Check | Command / URL | Observed result |
-|-------|---------------|-----------------|
-| Dashboard | `curl -L https://cloudtaskops.onrender.com/` | HTTP 200; CloudTaskOps branding, sample tasks and read-only notice. |
-| Health | `curl /health` | HTTP 200 `{"status":"healthy","checks":{"database":"ok"},...}` |
-| Readiness | `curl /ready` | HTTP 200 `{"status":"ready",...}` |
-| Statistics | `curl /api/stats` | HTTP 200; `total: 6`, `completed: 2`, `completion_rate: 33.3`. |
-| Task list | `curl /api/tasks` | HTTP 200; `count: 6`. |
-| Metrics | `curl /metrics` | HTTP 200 Prometheus text with `cloudtaskops_http_requests_total`. |
-| Secure headers | `curl -I /health` | CSP, HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` present; `x-render-origin-server: gunicorn`. |
-| Read-only mode | `POST /api/tasks`, `DELETE /api/tasks/999999` (probes with no data change) | HTTP 403 `{"error":{"code":"forbidden",...}}` after the read-only fix. Before the fix these returned 400/404, proving writes reached the handlers. |
-| Warm-up | First request after idle | No sleep needed at verification time; free tier may still spin down after 15 idle minutes. |
+[`render.yaml`](../render.yaml) describes one **free** Docker web service named
+`cloudtaskops` in the Oregon region. Key points:
 
-**Deployment method:** Render Blueprint from the GitHub repository using
-`render.yaml`, Free compute plan, Oregon region, Docker runtime, health check
-path `/health`. Automatic deploys are disabled (`autoDeployTrigger: "off"`), so
-updates require a manual deploy from the Render dashboard.
+- `runtime: docker` and `plan: free`; the health check path is `/health`.
+- `autoDeployTrigger: "off"` — pushing to Git does **not** trigger a deploy. You
+  deploy manually from the dashboard.
+- `SECRET_KEY` uses `generateValue: true`, so Render creates a strong random
+  signing key. Do not put a real secret in the file.
+- `DEMO_MODE` is `true`: all POST/PUT/PATCH/DELETE requests get HTTP 403, and
+  mutation controls are hidden in the UI. This is the compensating control for
+  having no user authentication — it is **not authentication**.
+- `API_KEY` uses `sync: false`, so Render prompts for a value. Leave it empty if
+  you do not want API-key access control.
+- No database is declared on purpose. SQLite on a free instance is ephemeral;
+  moving to PostgreSQL is a future improvement.
 
----
+The image runs Gunicorn with **one worker and four threads** and binds `${PORT}`,
+which Render sets (the container default is 8000).
 
-## 1. What will be deployed
+### 3.2 Create the service
 
-The repository contains a `Dockerfile` that Render builds with BuildKit. The
-image runs Gunicorn with two worker processes and reads the port from the
-`PORT` environment variable (Render sets it; the default is **10000**). The
-health check path is `/health`.
+1. Sign up at <https://dashboard.render.com/register> using GitHub and authorise
+   access to your repository. Push the project to GitHub first — a local folder
+   alone cannot be deployed.
+2. In the dashboard choose **New → Blueprint**, select the repository containing
+   `render.yaml`, and confirm the single `cloudtaskops` service.
+3. Enter or leave blank the prompted `API_KEY` value. Never reuse a real
+   password.
+4. Choose **Apply**. Creating the service and building it are deliberate manual
+   actions you authorise; CI never does this.
 
-`render.yaml` defines one **free** Docker web service in the `oregon` region
-with generated `SECRET_KEY` and `autoDeployTrigger: "off"`, so pushes do **not**
-trigger deploys automatically. You trigger each deploy manually from the
-dashboard.
+Alternative: choose **New → Web Service** and set the runtime to **Docker**, the
+Dockerfile path to `./Dockerfile`, the branch to `main`, the plan to **Free**, and
+the health check path to `/health`. Add the environment values listed in
+`render.yaml`: a generated `SECRET_KEY`, `DATABASE_PATH=instance/cloudtaskops.db`,
+`LOG_LEVEL=INFO`, `DEMO_MODE=true`, `SEED_DEMO_DATA=true`, `CSRF_ENABLED=true`,
+`METRICS_ENABLED=true`, `SECURE_HEADERS_ENABLED=true`, `FLASK_DEBUG=false`, and
+an optional `API_KEY`.
 
----
+### 3.3 Verify the deployment
 
-## 2. Create the account and connect GitHub
+After the deploy status is **Live**, use your own `onrender.com` URL:
 
-1. Go to <https://dashboard.render.com/register> and sign up using GitHub.
-2. Authorise Render to access your GitHub account. You can limit access to the
-   single `cloudtaskops` repository.
-3. Push your project to a GitHub repository first (see `GIT_WORKFLOW.md`).
-   A local folder alone cannot be deployed.
+```bash
+curl -i https://cloudtaskops.onrender.com/health
+curl -i https://cloudtaskops.onrender.com/ready
+curl -i https://cloudtaskops.onrender.com/api/tasks
+curl -i https://cloudtaskops.onrender.com/api/stats
+curl -i https://cloudtaskops.onrender.com/metrics
+```
 
----
+Expected: HTTP 200 on the read endpoints, with secure headers including CSP,
+HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
+`Referrer-Policy`. If `API_KEY` is set, add `-H "X-API-Key: YOUR_KEY"`. A write
+probe such as `POST /api/tasks` should return HTTP 403 with
+`error.code = "forbidden"`.
 
-## 3. Option A — deploy using the Blueprint (recommended)
+A free service was created from this blueprint and checked with real requests on
+2026-12-11: `/health`, `/ready` and `/api/tasks` returned 200, `POST /api/tasks`
+returned 403, and the response header `x-render-origin-server: gunicorn` was
+present. That was a point-in-time check, not an uptime claim.
 
-1. In the Render Dashboard click **New → Blueprint**.
-2. Connect the GitHub repository containing `render.yaml`.
-3. Render reads the file and shows one service named `cloudtaskops`.
-4. When prompted for `API_KEY`, either enter a random value or leave it blank
-   for local demonstration purposes. Never reuse a real password.
-5. Click **Apply** to create and build the service. This is a manual action you
-   authorise — do not do it automatically from CI.
+### 3.4 Free-tier limitations to expect
 
-## Option B — create the service manually
-
-1. Click **New → Web Service** and select your GitHub repository.
-2. Set:
-   - **Name:** `cloudtaskops`
-   - **Region:** Oregon (or your nearest)
-   - **Branch:** `main`
-   - **Language / Runtime:** `Docker`
-   - **Dockerfile Path:** `./Dockerfile`
-   - **Compute plan:** `Free`
-   - **Health Check Path:** `/health`
-3. Under **Environment**, add:
-   - `SECRET_KEY` — generate a long random value:
-     `python3 -c "import secrets; print(secrets.token_hex(32))"`
-   - `DATABASE_PATH` = `instance/cloudtaskops.db`
-   - `LOG_LEVEL` = `INFO`
-   - `DEMO_MODE` = `true`
-   - `SEED_DEMO_DATA` = `true`
-   - `CSRF_ENABLED` = `true`
-   - `METRICS_ENABLED` = `true`
-   - `SECURE_HEADERS_ENABLED` = `true`
-   - `FLASK_DEBUG` = `false`
-   - `API_KEY` — optional; set a random token if you want `/api/*` protected
-4. Click **Deploy Web Service**.
-
----
-
-## 4. Verify the deployment
-
-Once the deploy status is **Live**:
-
-1. Copy the `onrender.com` URL from the dashboard.
-2. Visit `<your-url>/` — you should see the CloudTaskOps dashboard with sample
-   tasks and the "Demonstration mode" note.
-3. Check `<your-url>/health` → `{"status":"healthy", ...}`
-4. Check `<your-url>/ready` → `{"status":"ready", ...}`
-5. Check `<your-url>/api/stats` → JSON statistics. If `API_KEY` was set, add the
-   header: `curl -H "X-API-Key: YOUR_KEY" https://<your-url>/api/stats`
-6. Check `<your-url>/metrics` → Prometheus text output.
-
-Record the real URL only after you have personally verified these responses.
-
----
-
-## 5. Inspect deployment logs
-
-1. Open the service in the Render Dashboard.
-2. Select the **Logs** tab (or a specific deploy → **Deploy Log**).
-3. Look for JSON lines such as `application_initialized` and `http_request`.
-4. Build failures appear in the **Deploy Log**; runtime failures in **Logs**.
-
----
-
-## 6. Troubleshooting common deployment failures
-
-| Symptom | Likely cause | Fix |
-|---------|--------------|-----|
-| Build fails at `pip install` | Bad pin or unsupported wheel | Check `requirements.txt`; compare local `pip install -r requirements.txt`. |
-| Deploy fails with "no port detected" | Server bound to wrong port | Confirm Gunicorn uses `${PORT}` (our Dockerfile does). Do not use 18012, 18013 or 19099. |
-| Health check failing | `/health` returns 503 or times out | Check logs for database errors; confirm `DATABASE_PATH` directory is writable. |
-| 403 on every API call | `API_KEY` is set and header missing | Send `X-API-Key`, or remove the `API_KEY` environment variable for a public demo. |
-| CSRF 403 on forms | Session secret changed between instances | Keep a stable `SECRET_KEY`; do not regenerate it on every deploy. |
-| App appears offline then loads | Free service was spun down | Wait about a minute; the first request wakes it. |
-| Data reset after restart | Ephemeral filesystem / spin-down | Expected. See section 7. |
-
----
-
-## 7. Free-tier limitations (official, as of 2026-12-11)
-
-- **Spins down after 15 minutes without inbound traffic.** The next request
-  wakes it in about one minute and Render shows a loading page meanwhile.
-- **750 free instance hours per workspace per month.** Spun-down services do
-  not consume hours. If hours run out, all free services are suspended until
-  the next month.
-- **Monthly included outbound bandwidth and build pipeline minutes** apply.
-  Exceeding them may cause charges if a payment method exists, or suspension
-  of free services if it does not.
-- **Ephemeral filesystem.** Local files, including a SQLite database, are
-  lost on every redeploy, restart or spin-down. Free services cannot attach a
-  persistent disk.
-- **One instance only.** No scaling, no one-off jobs and no shell access on the
-  free plan.
+- The service **spins down after about 15 minutes without traffic**. The next
+  request wakes it, usually within about a minute.
+- Free instance hours and build minutes are limited per workspace.
+- The filesystem is **ephemeral**: SQLite data is lost on redeploy, restart or
+  spin-down, and a fresh database with sample tasks is created on the next boot.
+- One instance only; no persistent disk and no shell access.
 - Reserved ports `18012`, `18013` and `19099` cannot be used.
-- Render may **restart a free service at any time**.
-- Free Postgres databases are limited to 1 GB, expire 30 days after creation,
-  and have no backups — so they are not a permanent fix either.
 
-### Why SQLite loses data here
-
-SQLite stores the whole database in a file. Render's free web service has an
-ephemeral container filesystem: when the instance is replaced or spun down,
-that file disappears. On the next start, `init_db()` creates a fresh database
-and re-seeds the sample tasks. This is acceptable for a demonstration but not
-for real user data.
-
-### Future production path: PostgreSQL
-
-A production version would:
-
-1. Use a managed Postgres database (for example Render Postgres on a paid plan
-   or another provider's free tier).
-2. Add a database driver (`psycopg[binary]`) and replace `TaskRepository`'s
-   `sqlite3` queries with an equivalent Postgres implementation behind the same
-   repository interface.
-3. Read a `DATABASE_URL` environment variable instead of `DATABASE_PATH`.
-4. Run schema migrations explicitly instead of `CREATE TABLE IF NOT EXISTS`.
-5. Then scale to multiple Gunicorn workers/instances safely.
-
-This is a **future improvement**, not something implemented in version 1.0.0.
+These limits are acceptable for a read-only demo. They are why this is not a
+durable production deployment. Common fixes are in [troubleshooting](TROUBLESHOOTING.md#8-render).
 
 ---
 
-## 8. While the service is spun down
+## 4. Kubernetes and Terraform (demonstrations only)
 
-`/robots.txt` receives an automatic "disallow all" response from Render and
-does not wake the service. Other paths wake it normally.
+### Kubernetes
+
+[`k8s/`](../k8s/) contains manifests for an optional local Minikube demo:
+namespace, ConfigMap, example Secret, PVC, Deployment, Service and
+Kustomization. They are validated with `kubectl kustomize`, but **no cluster was
+created** by this project and no managed cluster is paid for.
+
+```bash
+docker build -t cloudtaskops:local .
+minikube image load cloudtaskops:local
+cp k8s/secret.yaml.example k8s/secret.yaml   # edit locally; never commit it
+kubectl apply -f k8s/secret.yaml
+kubectl apply -k k8s/
+kubectl get all -n cloudtaskops
+kubectl port-forward -n cloudtaskops svc/cloudtaskops 8080:80
+curl -i http://127.0.0.1:8080/health
+```
+
+The Deployment uses one replica with the `Recreate` strategy because SQLite is a
+single file on a `ReadWriteOnce` volume. Full details are in
+[Kubernetes notes](KUBERNETES.md).
+
+### Terraform
+
+[`terraform/`](../terraform/) describes an example AWS VPC, subnet, security
+group and EC2 instance. Only local `fmt`, `init -backend=false` and `validate`
+were run. **`plan` with credentials, `apply` and `destroy` were not run, and no
+AWS resource was provisioned.**
+
+```bash
+cd terraform
+terraform fmt -check -recursive
+terraform init -backend=false
+terraform validate
+```
+
+Do not run `terraform apply` unless you explicitly intend to create billable
+resources, and destroy them afterwards. See [Terraform notes](TERRAFORM.md).
 
 ---
 
-## 9. What is deliberately not done
+## 5. Rollback
 
-- No payment information was entered.
-- No paid resources were created.
-- No automatic deploy is configured (`autoDeployTrigger: "off"`).
-- The live URL above was verified by real HTTP requests on 2026-12-11.
-- No payment method, paid instance or persistent disk was created.
+There is **no automated rollback**. Auto-deploy is off, and CI never deploys, so
+rollback is a manual Render action.
 
-## Read-only public demonstration
+1. Open the service in the Render Dashboard and select **Deploys**.
+2. Find the latest deploy with status **Live** that you know was good.
+3. Open it and choose **Redeploy**. Render rebuilds that commit/image. This is
+   the rollback: a manual redeploy of a previous successful image or commit.
+4. Wait for **Live** again, then re-check `/health`, `/ready` and `/api/tasks` as
+   shown in section 3.3.
+5. If the bad change is in Git, revert it (`git revert <bad-commit>` and
+   `git push origin main`) to prevent a future manual deploy from repeating it.
+   Pushing alone does not deploy anything because `autoDeployTrigger` is off.
+6. Data created by the bad deploy is not restored: the free tier uses an
+   ephemeral filesystem and SQLite.
 
-The Render service sets `DEMO_MODE=true`. A `before_request` guard in
-`app/middleware.py` rejects POST, PUT, PATCH and DELETE with HTTP 403 before API
-key or CSRF checks, and the UI hides the "New task" button and row actions. GET
-requests (dashboard, search, filters, stats, health, metrics) work normally.
-Local development defaults to `DEMO_MODE=false`, preserving full CRUD.
+See [runbook section 8](RUNBOOK.md#8-rollback) for the same procedure with
+explanations.
+
+---
+
+## 6. What is deliberately not done
+
+- No payment information was entered and no paid resources were created.
+- No PostgreSQL database, persistent disk, autoscaling or managed Kubernetes
+  cluster was provisioned.
+- No user authentication, rate limiting or audit trail exists. The public
+  service is read-only instead.
+- CI does not publish an image and does not deploy to any environment.
+
+For the security controls and what the verification actually proves, see
+[security implementation and verification](SECURITY.md) and the
+[root security policy](../SECURITY.md).

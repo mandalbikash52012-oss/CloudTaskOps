@@ -1,81 +1,238 @@
 # Resume project content — CloudTaskOps
 
-Use only the verified content below. Replace placeholders with your real links
-after you create the repository and deploy. Do not add numbers, users or results
-that were not actually measured.
+Use only the verified content below. Replace the links only if they change. Do
+not add numbers, user counts, ratings or outcomes that were not actually
+measured. Every result on this page was observed on 2026-12-11; see
+[`FINAL_VERIFICATION_REPORT.md`](FINAL_VERIFICATION_REPORT.md) and
+[`ENGINEERING_AUDIT.md`](ENGINEERING_AUDIT.md) for the supporting commands.
 
 ---
 
 ## Professional project title
 
-**CloudTaskOps — Cloud-Native Task Management and DevOps Monitoring Platform**
+**CloudTaskOps — Cloud-Native Task Manager with CI/CD, Containers and Monitoring**
 
-## Concise project description
+## Short project summary
 
-A full-stack Flask application with a REST API and SQLite database, packaged
-with a production Docker image, GitHub Actions CI/CD, automated tests,
-Prometheus monitoring and optional Kubernetes and Terraform demonstrations.
+A self-directed portfolio project: a modular Flask task manager with a REST
+API and SQLite database, packaged as a non-root Docker image, validated by an
+automated test suite and a three-job GitHub Actions pipeline, and demonstrated
+with real Kubernetes, Prometheus/Grafana and free-tier cloud deployments.
 
-## ATS-friendly project bullet points
+## ATS-friendly project bullets
 
-- Developed a modular Flask task-management application with CRUD operations,
-  server-side validation, search/filter/sort, a responsive light/dark dashboard
-  and a documented REST API with health, readiness and Prometheus metrics
-  endpoints.
-- Built an isolated SQLite data layer using parameterised queries and a
-  service/repository architecture, then verified 87 automated pytest tests with
-  94.4% statement coverage on macOS ARM64.
-- Containerised the application using a multi-stage, non-root Docker image with
-  health checks and Docker Compose persistence, and added a GitHub Actions
-  pipeline for Ruff linting, pytest coverage, pip-audit, image build, container
-  smoke testing and Trivy scanning.
-- Deployed the Docker image to a free Render web service with a health check,
-  environment-based configuration and verified live HTTP responses; enforced a
-  read-only public demonstration mode that rejects all mutation requests with
-  HTTP 403 while preserving full local CRUD functionality.
-- Added optional Minikube manifests with liveness/readiness probes and a
-  restricted security context, a Terraform VPC/EC2 demonstration validated with
-  `terraform validate`, and a local Prometheus/Grafana stack verified with
-  `promtool`.
+- Built a modular Flask task manager with CRUD, search/filter/sort, server-side
+  validation, structured JSON errors, a responsive light/dark dashboard and a
+  REST API with `/health`, `/ready` and Prometheus `/metrics` endpoints.
+- Designed a layered data path (routes → TaskService → TaskRepository → SQLite)
+  using parameterised SQL, a column whitelist and isolated test databases;
+  verified 91 automated tests with 94.6% branch coverage on Python 3.15.2.
+- Containerised the app in a multi-stage, non-root Docker image with a Python
+  health check and loopback-only Compose bindings; built and smoke-tested it on
+  `linux/arm64` only.
+- Implemented CI/CD with three GitHub Actions jobs (lint/test matrix 3.12/3.13,
+  gitleaks secret scan, container build + smoke test + Trivy + CycloneDX SBOM),
+  actions pinned to full SHAs, `contents: read` permission, a 90% coverage gate
+  and retained reports; Ruff, pip-audit, Trivy, gitleaks, promtool and
+  `terraform validate` all pass.
+- Deployed and verified the image on a local Kubernetes cluster (minikube
+  v1.39.0, Kubernetes v1.37.0) with a successful rollout, non-root pod, working
+  probes and PVC, and recovery after pod deletion; also verified a live
+  read-only Render demo whose mutations return HTTP 403.
 
-## Relevant technical skills
+## Technical keywords
 
-**Languages:** Python 3.12+, SQL, HTML5, CSS3, JavaScript
-**Frameworks & libraries:** Flask, Gunicorn, pytest, Ruff, prometheus-client
-**Cloud & DevOps:** Docker, Docker Compose, GitHub Actions, Kubernetes
-(Minikube), Helm, Terraform, AWS fundamentals, Render
-**Databases:** SQLite, PostgreSQL concepts (future migration planned)
-**Monitoring & security:** Prometheus, Grafana, pip-audit, Trivy, CSRF, secure
-HTTP headers, non-root containers
-**Practices:** REST API design, CI/CD, infrastructure as code, structured
-logging, unit and integration testing, technical documentation
+Python 3.12+, Flask, Gunicorn, SQLite, SQL parameterisation, REST APIs, pytest,
+pytest-cov, Ruff, Docker, Docker Compose, GitHub Actions, gitleaks, pip-audit,
+Trivy, Syft/CycloneDX SBOM, Prometheus, PromQL, Grafana, Kubernetes, Minikube,
+kubectl kustomize, Terraform, AWS fundamentals, Render, CSP, CSRF, API keys,
+ProxyFix, structured JSON logging.
 
 ## Links
 
 - GitHub repository: <https://github.com/mandalbikash52012-oss/CloudTaskOps>
-- Live deployment (read-only demo): <https://cloudtaskops.onrender.com>
-
-## LinkedIn project description
-
-I built CloudTaskOps, a cloud-native task management and DevOps monitoring
-platform, to bring together the tools I was learning into one working system.
-The application uses Flask, SQLite and a modern responsive dashboard, and
-exposes a documented REST API with health, readiness and Prometheus metrics
-endpoints. I added 87 automated tests with 94% coverage, a multi-stage non-root
-Docker image, a GitHub Actions pipeline with dependency and container security
-scanning, optional Kubernetes and Terraform demonstrations, a local
-Prometheus/Grafana dashboard, and a verified free Render deployment in read-only
-public demonstration mode. The project taught me how application code,
-testing, containers, CI/CD and observability fit together — and how to explain
-and troubleshoot each layer. I am now looking for an internship where I can
-apply and extend these skills with a real team.
+- Live read-only demo: <https://cloudtaskops.onrender.com>
+- CI workflow: [`ci.yml`](.github/workflows/ci.yml)
+- Evidence: [`FINAL_VERIFICATION_REPORT.md`](FINAL_VERIFICATION_REPORT.md)
 
 ---
 
-## Honest usage notes
+## Scope and honest authorship
 
-- Do not write "improved performance by X%" — no such measurement was made.
-- Do not write "used by N users" — the project has only demonstration data.
-- The live URL and green CI badge above were verified on 2026-12-11; do not add
-  new claims without verifying them first.
-- Do not list paid cloud resources as deployed — Terraform was only validated.
+This is a **self-directed learning portfolio project**, not production work and
+not a system owned by an employer or client. Bikash designed, directed,
+reviewed, tested and can explain every component. AI tooling assisted with
+drafting and explanation; he verified the result by running the commands and
+reading the outputs himself. The improvements in this upgrade — loopback-only
+local ports, a generated Grafana password (no `admin/admin`), explicit session
+cookie flags, constant-time API-key comparison, a same-origin redirect helper,
+removal of unused `python-dotenv`, a corrected Prometheus rule path and
+low-traffic error-rate expression, Terraform variable validation, Compose
+resource limits and expanded CI gates — were made and re-verified in this
+project. Nothing here is claimed as professional production ownership.
+
+### Implemented, demonstrated, and future work
+
+- **Implemented and verified locally:** Flask app factory, layered data access,
+  validation, API, security middleware, metrics, Docker image, Compose stack,
+  tests, CI configuration, Terraform validation and Prometheus/Grafana config.
+- **Demonstrated, not production systems:** the minikube Kubernetes deployment
+  and the free-tier Render service. Both were real, working deployments used
+  for learning and demonstration, with sample data only. Terraform was
+  **validated but never applied**; no AWS resources were created. The Docker
+  image was built and tested on `linux/arm64` only — `linux/amd64` was not built
+  or tested here.
+- **Future work, deliberately not done:** PostgreSQL persistence, user
+  authentication and per-user tasks, rate limiting, audit logging, Alembic
+  migrations, multiple Gunicorn workers with multiprocess metrics, and
+  automated deployment. There are no measured performance gains, satisfaction
+  scores, selection percentages or real user numbers.
+
+## LinkedIn project description
+
+I built CloudTaskOps as a self-directed portfolio project to connect the cloud
+and DevOps tools I was learning into one working system. At its core is a
+modular Flask task manager with SQLite, a documented REST API, health and
+readiness probes and Prometheus metrics. Around it I added a layered service and
+repository architecture with parameterised SQL, a multi-stage non-root Docker
+image, and a GitHub Actions pipeline that runs a Python 3.12/3.13 test and lint
+matrix, a secret scan, and a container build, smoke test and vulnerability scan.
+I verified 91 automated tests with 94.6% branch coverage, scanned dependencies
+and the image, generated an SBOM, validated Terraform and Prometheus
+configuration, deployed the image to a local minikube cluster and recovered it
+after a controlled pod deletion, and verified a live read-only demo on Render
+whose write requests are rejected with HTTP 403.
+
+The project taught me how application code, testing, containers, CI/CD,
+observability and deployment fit together, and how to read logs and fix real
+failures — including a false positive from a stale SBOM in a Trivy scan and a
+read-only enforcement gap in the public demo. This was a learning project I
+designed and verified myself, with AI tools assisting in drafting; I am now
+looking for an internship where I can apply these habits and learn from a real
+team.
+
+## 30-second self-introduction
+
+> "My name is Bikash Mandal. I am a final-year B.Tech Computer Science student
+> specialising in Artificial Intelligence and Machine Learning. I am building a
+> foundation in cloud and DevOps, and I built a self-directed project called
+> CloudTaskOps: a Flask task manager with a REST API, SQLite, a Docker image, a
+> GitHub Actions pipeline and Prometheus monitoring. I verified 91 tests with
+> 94.6% branch coverage, deployed it to a local Kubernetes cluster and to a
+> read-only Render demo, and learned to troubleshoot real CI and deployment
+> failures. I am looking for an internship where I can keep learning from a
+> real team and contribute to real infrastructure."
+
+Keep it to four or five sentences. Stop when you reach the last line.
+
+## Two-minute technical project explanation
+
+> "CloudTaskOps is a task manager I built to connect the tools I was learning
+> into one understandable system. The browser and API clients reach Gunicorn,
+> which runs the Flask application factory. Inside the app, request middleware
+> sets security headers, checks CSRF on web forms, enforces the API key on
+> `/api` routes, and measures request time. Web routes and API routes call a
+> TaskService that validates input and applies business rules. The service
+> calls a TaskRepository, which is the only place that builds SQL. Everything
+> is parameterised, and updates use a whitelist of editable columns, so user
+> input is never treated as SQL code. Errors are centralised: expected failures
+> become structured JSON with a stable code, and my logs are one JSON object
+> per line.
+>
+> I verified the app with 91 automated tests and 94.6% branch coverage, using a
+> temporary database per test. The container is a multi-stage image running as
+> a non-root user with a Python health check; on my machine the local ports are
+> bound to loopback only. CI has three jobs: a Python 3.12/3.13 lint and test
+> matrix with a 90% coverage gate, a gitleaks secret scan, and a container job
+> that builds, smoke-tests, scans with Trivy and generates a CycloneDX SBOM.
+> The workflow validates code but never deploys.
+>
+> For monitoring, Prometheus scrapes `/metrics`; I use one Gunicorn worker with
+> four threads because the metrics are in-process, and multiple workers would
+> need a multiprocess directory. I also deployed the image for real on a local
+> minikube cluster with one replica, liveness and readiness probes, a PVC for
+> SQLite and a non-root security context; the pod reached 1/1 Running with zero
+> restarts and came back after I deleted it. A free Render service runs in
+> read-only demo mode. Terraform and the alert rules were validated but not
+> applied to paid infrastructure; PostgreSQL, authentication and automated
+> deployment are future work."
+
+## Five-minute live demonstration script
+
+Run these from a fresh clone. Use two terminals: one for the server, one for
+commands. Say the narration out loud; do not read it.
+
+1. **0:00–0:30 — Architecture.** Open [`README.md`](README.md) and show the
+   Mermaid diagram. Say: "Browser → Gunicorn → Flask app factory → middleware →
+   web/API routes → TaskService → TaskRepository → SQLite."
+
+2. **0:30–1:15 — Start the app.** In terminal 1 run:
+
+   ```bash
+   git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git
+   cd CloudTaskOps
+   python3 -m venv .venv && source .venv/bin/activate
+   python -m pip install -r requirements.txt -r requirements-dev.txt
+   python run.py
+   ```
+
+   Expected: the app listens on `http://127.0.0.1:5000` (loopback only).
+   Open that URL and show the dashboard, summary cards, progress bar, theme
+   toggle and sample tasks. Point out that the data is labelled as sample data.
+
+3. **1:15–2:15 — Web CRUD and validation.** Create a task in the form, then edit
+   and complete it, then delete it with the confirmation dialog. In terminal 2:
+
+   ```bash
+   curl -s http://127.0.0.1:5000/health
+   curl -s http://127.0.0.1:5000/ready
+   curl -s http://127.0.0.1:5000/api/tasks | python3 -m json.tool
+   curl -s http://127.0.0.1:5000/api/stats | python3 -m json.tool
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+     -H 'Content-Type: application/json' \
+     -d '{"title":"Demo task","priority":"urgent"}' \
+     http://127.0.0.1:5000/api/tasks
+   ```
+
+   Expected: `health` and `ready` return 200 with JSON; `api/tasks` and
+   `api/stats` return 200; the invalid priority returns HTTP 400 with a
+   structured validation error. Mention CSRF tokens on forms and the JSON
+   requirement plus optional API key for API mutations.
+
+4. **2:15–3:00 — Metrics and security.** Show the first lines of
+   `curl -s http://127.0.0.1:5000/metrics` and point out
+   `cloudtaskops_http_requests_total`. Explain the bounded labels and the one
+   worker / four threads choice. Then show `grep` output for the CSP, CSRF and
+   `compare_digest` lines in [`app/middleware.py`](app/middleware.py).
+
+5. **3:00–4:00 — Tests and container.** In terminal 2:
+
+   ```bash
+   python -m pytest -q --cov=app
+   ruff format --check app tests run.py wsgi.py && ruff check app tests run.py wsgi.py
+   docker build -t cloudtaskops:local .
+   docker run -d --name cloudtaskops-demo -p 127.0.0.1:8000:8000 cloudtaskops:local
+   curl -s http://127.0.0.1:8000/health
+   docker exec cloudtaskops-demo whoami
+   docker exec cloudtaskops-demo python -c 'import os; print(os.getuid())'
+   docker rm -f cloudtaskops-demo
+   ```
+
+   Expected: 91 tests pass with 94.6% branch coverage; Ruff reports clean;
+   the image builds on `linux/arm64`; `/health` returns 200; `whoami` prints
+   `appuser` and the uid is non-root. State plainly that `linux/amd64` was not
+   built or tested.
+
+6. **4:00–5:00 — CI and deployments.** Show the three job names in
+   [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and name the green run
+   IDs `48745450122`, `48745924036` and `48755275521`. Explain that CI only
+   validates and never deploys. Show the live demo
+   <https://cloudtaskops.onrender.com>: `GET /health`, `/ready` and `/api/tasks`
+   return 200, a mutation returns 403, and security headers are present. Finish
+   with the local Kubernetes story: `kubectl apply -k k8s/` on minikube v1.39.0
+   / Kubernetes v1.37.0 produced a 1/1 Running pod with zero restarts, a Bound
+   PVC and successful `port-forward` connectivity, and the pod recovered after
+   a controlled deletion. Say what is still future work: PostgreSQL, login and
+   automated deployment.
+
+Practise until you can do this without looking at notes.

@@ -1,7 +1,7 @@
 # CloudTaskOps — Implementation Plan
 
 **Author:** Bikash Mandal  
-**Project location:** `/Users/bikashmandal/cloudtaskops`  
+**Repository:** `https://github.com/mandalbikash52012-oss/CloudTaskOps`  
 **Created:** 2026-12-11  
 **Status:** Working plan (phases 1–8)
 

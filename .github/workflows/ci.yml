@@ -1,7 +1,10 @@
 name: CI
 
-# Run on every pull request and on pushes to main. Nothing is published or
-# deployed by this workflow. Deployment requires explicit manual authorisation.
+# Pull requests and pushes to main are validated only. Nothing is published or
+# deployed by this workflow; deployment remains a deliberate manual action.
+#
+# Third-party and first-party actions are pinned to full commit SHAs. See
+# docs/CI.md for the documented update procedure.
 on:
   push:
     branches: [main]
@@ -26,11 +29,13 @@ jobs:
         python-version: ["3.12", "3.13"]
 
     steps:
+      # actions/checkout v7.0.1
       - name: 1. Check out source code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # actions/setup-python v7.1.0
       - name: 2. Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -44,43 +49,79 @@ jobs:
       - name: 4. Check formatting with Ruff
         run: ruff format --check app tests run.py wsgi.py
 
-      - name: 4b. Lint with Ruff
+      - name: 5. Lint with Ruff
         run: ruff check app tests run.py wsgi.py
 
-      - name: 5-7. Run unit and integration tests with coverage
+      - name: 6-8. Run unit and integration tests with coverage
         run: |
           python -m pytest -v \
             --cov=app \
             --cov-report=term-missing \
             --cov-report=xml \
-            --cov-fail-under=80
+            --junitxml=pytest-results.xml \
+            --cov-fail-under=90
 
-      - name: Upload coverage report
-        if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v7
+      - name: 9. Audit Python dependencies with pip-audit
+        shell: bash
+        run: |
+          set +e
+          python -m pip_audit -r requirements.txt --format json > pip-audit.json
+          audit_status=$?
+          set -e
+          cat pip-audit.json
+          exit "$audit_status"
+
+      # actions/upload-artifact v7.0.2
+      - name: Upload test and audit reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-report
-          path: coverage.xml
+          name: reports-python-${{ matrix.python-version }}
+          path: |
+            coverage.xml
+            pytest-results.xml
+            pip-audit.json
+          if-no-files-found: warn
           retention-days: 7
 
-      - name: 10a. Audit Python dependencies with pip-audit
-        run: python -m pip_audit -r requirements.txt
+  secrets:
+    name: Scan repository for committed secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # actions/checkout v7.0.1 — full history lets gitleaks inspect past commits
+      - name: Check out source code with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # gitleaks/gitleaks-action v3.0.0 (personal accounts need no licence)
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Use the reviewed allowlist and the same scanner version verified locally.
+          GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1"
 
   container:
-    name: Build, smoke test and scan container image
+    name: Build, smoke test, scan and describe container image
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: lint-and-test
+    timeout-minutes: 25
+    needs: [lint-and-test, secrets]
 
     steps:
-      - name: 1. Check out source code
-        uses: actions/checkout@v7
+      # actions/checkout v7.0.1
+      - name: Check out source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # docker/setup-buildx-action v4.4.1
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: 8. Build Docker image (local only — never pushed)
-        uses: docker/build-push-action@v7
+      # docker/build-push-action v7.4.0 — local load only, never pushed
+      - name: 10. Build Docker image (local only)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
@@ -88,7 +129,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: 9. Container smoke test
+      - name: 11. Container smoke test
         run: |
           docker run -d --name cloudtaskops-ci -p 8000:8000 \
             -e SECRET_KEY=ci-only-test-secret cloudtaskops:ci
@@ -112,18 +153,58 @@ jobs:
           docker inspect --format 'Health={{.State.Health.Status}}' cloudtaskops-ci
           docker rm -f cloudtaskops-ci
 
-      - name: 10b. Scan image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
+      # aquasecurity/trivy-action v0.36.0. ignore-unfixed keeps the gate
+      # actionable; only HIGH/CRITICAL findings fail the job. See SECURITY.md
+      # for what this scan does and does not prove.
+      - name: 12. Scan image with Trivy (gate + JSON report)
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: cloudtaskops:ci
-          format: table
+          format: json
+          output: trivy-results.json
           exit-code: "1"
           ignore-unfixed: true
           severity: "CRITICAL,HIGH"
 
+      - name: Summarise Trivy report
+        if: always()
+        shell: bash
+        run: |
+          if [ -f trivy-results.json ]; then
+            python3 - <<'PY'
+          import json
+          data = json.load(open("trivy-results.json"))
+          findings = sum(len(r.get("Vulnerabilities", [])) for r in data.get("Results", []))
+          print(f"Trivy HIGH/CRITICAL findings: {findings}")
+          PY
+          fi
+
+      # anchore/sbom-action v0.24.4 — CycloneDX SBOM of the built image
+      - name: 13. Generate CycloneDX SBOM
+        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        with:
+          image: cloudtaskops:ci
+          format: cyclonedx-json
+          output-file: cloudtaskops.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+
+      # actions/upload-artifact v7.0.2
+      - name: Upload container security reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-container
+          path: |
+            trivy-results.json
+            cloudtaskops.cdx.json
+          if-no-files-found: warn
+          retention-days: 7
+
   # ---------------------------------------------------------------------------
-  # Deployment is intentionally NOT part of this pipeline.
-  # Add a separate, manually-triggered workflow only after credentials are
-  # configured as encrypted GitHub Actions secrets and explicit approval is
-  # given. See docs/DEPLOYMENT.md and SECURITY.md.
+  # Deployment is intentionally NOT part of this pipeline. A separate, manually
+  # triggered workflow would be needed after credentials are configured as
+  # encrypted GitHub Actions secrets and explicit approval is given.
+  # See docs/DEPLOYMENT.md and SECURITY.md.
   # ---------------------------------------------------------------------------

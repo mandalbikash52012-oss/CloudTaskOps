@@ -15,7 +15,7 @@ servers:
     description: Local Flask development server
   - url: http://127.0.0.1:8000
     description: Local Docker Compose stack
-  - url: https://<your-service>.onrender.com
+  - url: https://cloudtaskops.onrender.com
     description: Render free web service (after manual deployment)
 tags:
   - name: tasks

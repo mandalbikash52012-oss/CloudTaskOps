@@ -8,7 +8,9 @@ services:
     image: cloudtaskops:local
     container_name: cloudtaskops-app
     ports:
-      - "8000:8000"
+      # Loopback-only: the demo must never be published on the local network.
+      # Container-side binding stays 0.0.0.0 for Gunicorn/Render.
+      - "127.0.0.1:8000:8000"
     environment:
       PORT: 8000
       SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-secret-change-me}
@@ -22,6 +24,10 @@ services:
       SECURE_HEADERS_ENABLED: ${SECURE_HEADERS_ENABLED:-true}
     volumes:
       - task-data:/app/instance
+    # Match the Kubernetes requests/limits so both local and cluster demos
+    # behave under the same resource envelope.
+    cpus: "0.50"
+    mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\""]
       interval: 30s

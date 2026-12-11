@@ -3,7 +3,48 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+> Version 1.0.0 is authorised for publication after GitHub Actions verification.
+> Release notes are in [RELEASE_NOTES.md](RELEASE_NOTES.md). Nothing is deployed
+> by CI.
+
 ## [1.0.0] — 2026-12-11
+
+### Professional engineering upgrade (branch `engineering-upgrade`)
+
+#### Added
+- `ENGINEERING_AUDIT.md` with 15 evidence-backed findings and verification steps.
+- Explicit session cookie configuration: HttpOnly, SameSite=Lax and Secure
+  auto-detected behind the HTTPS proxy.
+- Secret scanning (Gitleaks), CycloneDX SBOM generation, JUnit and JSON security
+  report artifacts in CI; actions pinned to commit SHAs; 90% coverage gate.
+- Same-origin redirect helper and constant-time API key comparison.
+- Terraform variable validation, Compose CPU/memory limits and loopback-only
+  local port bindings.
+- A generated Grafana password requirement (`monitoring/.env`) replacing the
+  committed default credentials.
+- Architecture decision records, `docs/CI.md`, `docs/SECURITY.md`,
+  `docs/RUNBOOK.md`, `docs/SLO.md` and `RELEASE_NOTES.md`.
+- Regression tests for cookie flags, HTTPS cookie detection and open-redirect
+  protection (91 tests total).
+
+#### Changed
+- README shortened to a recruiter-friendly first screen; tutorials moved to
+  `docs/`; machine-specific paths removed.
+- Prometheus rule path made relative so local validation works; low-traffic
+  error-rate alert expression corrected.
+- CI coverage gate raised from 80% to 90%.
+
+#### Fixed
+- Removed unused `python-dotenv` runtime dependency.
+- Documented and suppressed three historical Gitleaks false positives with a
+  narrow, exact-match allowlist; no default rule disabled.
+- Local development server now binds to `127.0.0.1` by default.
+
+#### Verified
+- 91 tests pass, 94.6% branch coverage, Ruff clean, pip-audit clean, Trivy
+  0 HIGH/CRITICAL, Gitleaks 0 leaks, promtool and Terraform checks pass.
+- Real Minikube deployment with readiness, ClusterIP connectivity and pod
+  recovery verified; no managed cluster created.
 
 ### Added
 - Flask application factory with environment-based configuration.
