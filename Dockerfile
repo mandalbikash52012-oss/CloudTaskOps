@@ -16,7 +16,13 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements.txt .
-RUN python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+# pip ships a third-party CycloneDX SBOM (bom.cdx.json) that lists stale build
+# dependencies such as setuptools 70.3.0. Trivy reads it and reports a finding
+# for a package that is not actually installed. Remove the stale metadata;
+# Trivy still scans every real package in the image.
+RUN python -m pip install --upgrade pip \
+    && python -m pip install -r requirements.txt \
+    && find /opt/venv -name bom.cdx.json -delete
 
 # ---------- Stage 2: minimal runtime image ----------
 FROM python:3.12-slim AS runtime
@@ -25,6 +31,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     PORT=8000
+
+# Patch base-image OS packages and remove the unused setuptools shipped by the
+# base image. Both address HIGH-severity Trivy findings in CI. The virtualenv
+# created in the builder stage is copied in later and is unaffected.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/local/bin/python -m pip uninstall -y setuptools \
+    && find /usr/local -name bom.cdx.json -delete
 
 # Run as a non-root user with no interactive shell.
 RUN groupadd --system appgroup \

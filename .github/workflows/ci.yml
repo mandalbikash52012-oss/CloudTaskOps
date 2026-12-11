@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: 1. Check out source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 2. Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -57,7 +57,7 @@ jobs:
 
       - name: Upload coverage report
         if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage.xml
@@ -74,13 +74,13 @@ jobs:
 
     steps:
       - name: 1. Check out source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: 8. Build Docker image (local only — never pushed)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           load: true
@@ -113,7 +113,7 @@ jobs:
           docker rm -f cloudtaskops-ci
 
       - name: 10b. Scan image with Trivy
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: cloudtaskops:ci
           format: table
