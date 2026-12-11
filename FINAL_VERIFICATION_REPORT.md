@@ -126,9 +126,14 @@ No dashboard password or session was committed.
 | Read-only probe | `curl -X POST -H 'Content-Type: application/json' -d '{"title":"probe"}' .../api/tasks` | HTTP 403 `{"code":"forbidden", ...}`; no mutation occurred |
 | Security headers | `curl -sSI .../` | CSP, HSTS, `nosniff`, `DENY`, `Referrer-Policy`, `x-render-origin-server: gunicorn` |
 
-GitHub Actions history was checked via the GitHub API: runs `48745450122`,
-`48745924036` and `48755275521` all have `conclusion: success`. The
-**upgraded workflow has not yet run remotely** because pushing requires approval.
+GitHub Actions history was checked via the GitHub API: earlier runs
+`48745450122`, `48745924036` and `48755275521` all have `conclusion: success`.
+After approval, the upgraded workflow was pushed and observed on GitHub:
+PR run `48832050530` and `main` push runs `48832581150` and `48833038376`
+all completed with `conclusion: success`. Every job passed (Python 3.12 and
+3.13 lint/test, Gitleaks secret scan, container build/smoke/Trivy/SBOM). The
+downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
+0 Trivy HIGH/CRITICAL findings and a CycloneDX SBOM with 2800 components.
 
 ## 8. Documentation accuracy
 
@@ -146,8 +151,10 @@ GitHub Actions history was checked via the GitHub API: runs `48745450122`,
 
 - No `terraform plan` with AWS credentials, `apply`, `destroy` or AWS resource.
 - No managed Kubernetes cluster and no amd64 Docker build.
-- No push, tag, release publication, merge or cloud configuration change.
-- No automated deployment: CI validates only.
+- No cloud deployment setting was changed, and no paid resource was created.
+  Push, merge, tag and release publication were performed only after approval.
+- No automated deployment: CI validates only. The live Render service was not
+  redeployed as part of this upgrade.
 - No historical uptime, customer traffic or performance-improvement claim.
   The [demonstration SLO](docs/SLO.md) contains proposed targets only.
 - No screenshots of dialogs or of the public Render UI were fabricated; the
@@ -158,5 +165,8 @@ GitHub Actions history was checked via the GitHub API: runs `48745450122`,
 ## 10. Overall status
 
 All checks that can be executed locally without credentials or payments were
-executed and recorded. Remaining actions (push, observe the upgraded GitHub
-Actions run, tag/release, any deployment change) require explicit approval.
+executed and recorded. After approval, the branch was pushed, PR #1 was merged,
+the upgraded workflow was observed green on GitHub, and v1.0.0 was tagged and
+published with a source archive, checksums and the genuine CycloneDX SBOM.
+No cloud deployment settings were changed and the live service was not
+redeployed.

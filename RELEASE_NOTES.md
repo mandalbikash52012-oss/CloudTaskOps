@@ -81,9 +81,12 @@ promtool check config/rules: valid, 1 rule file and 4 rules
 terraform fmt -check / validate: passed
 ```
 
-CI runs `48745450122`, `48745924036` and `48755275521` completed successfully
-on GitHub before this upgrade. The upgraded workflow has not yet run remotely;
-it must be observed after approval and push.
+Earlier CI runs `48745450122`, `48745924036` and `48755275521` completed
+successfully before this upgrade. The upgraded workflow completed successfully
+on GitHub in PR run `48832050530` and `main` runs `48832581150` and
+`48833038376`; its downloaded reports recorded 91 tests with 0 failures,
+0 pip-audit issues, 0 Trivy HIGH/CRITICAL findings and a CycloneDX SBOM
+with 2800 components.
 
 ## Verified deployment information
 
