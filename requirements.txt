@@ -1,0 +1,13 @@
+# CloudTaskOps — runtime dependencies (pinned)
+# Compatible with Python 3.12+ on macOS Apple Silicon (arm64), Linux (amd64/arm64)
+# and the Render Docker runtime. Pinning gives reproducible, auditable builds.
+Flask==3.1.3
+Werkzeug==3.1.9
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+itsdangerous==2.2.0
+blinker==1.9.0
+click==8.5.1
+gunicorn==27.0.1
+prometheus_client==0.26.0
+python-dotenv==1.2.4

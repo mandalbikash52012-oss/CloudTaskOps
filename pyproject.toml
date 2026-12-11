@@ -1,0 +1,39 @@
+[project]
+name = "cloudtaskops"
+version = "1.0.0"
+description = "Cloud-Based Task Management and DevOps Monitoring Platform"
+requires-python = ">=3.12"
+authors = [{ name = "Bikash Mandal" }]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "__pycache__", "instance", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "B008",  # Flask/Python dependency injection in defaults is a common, safe pattern here.
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+filterwarnings = ["error::DeprecationWarning:werkzeug"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/__init__.py"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+precision = 1

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cloudtaskops-data
+  namespace: cloudtaskops
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # No storageClassName: Minikube uses its default dynamic provisioner.
+  # On other clusters, set an existing class explicitly.

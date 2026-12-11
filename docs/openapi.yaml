@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: CloudTaskOps REST API
+  version: 1.0.0
+  description: |
+    Task management and DevOps monitoring demonstration API.
+    All application responses use a consistent success/error envelope.
+    Health, readiness and metrics endpoints are intentionally public.
+  contact:
+    name: Bikash Mandal
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local Flask development server
+  - url: http://127.0.0.1:8000
+    description: Local Docker Compose stack
+  - url: https://<your-service>.onrender.com
+    description: Render free web service (after manual deployment)
+tags:
+  - name: tasks
+    description: Task CRUD, filtering and statistics
+  - name: system
+    description: Health, readiness and Prometheus metrics
+security:
+  - ApiKeyAuth: []
+paths:
+  /api/tasks:
+    get:
+      tags: [tasks]
+      summary: List, search, filter and sort tasks
+      operationId: listTasks
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive search in title and description
+          schema: { type: string, maxLength: 120 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [all, pending, completed], default: all }
+        - name: priority
+          in: query
+          schema: { type: string, enum: [all, low, medium, high], default: all }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, oldest, priority, title, due]
+            default: newest
+      responses:
+        "200":
+          description: Matching tasks
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      count: { type: integer, example: 6 }
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Task" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [tasks]
+      summary: Create a task
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskCreate" }
+      responses:
+        "201":
+          description: Task created
+          headers:
+            Location:
+              description: URL of the created task
+              schema: { type: string, example: /api/tasks/7 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+  /api/tasks/{taskId}:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [tasks]
+      summary: Get one task
+      operationId: getTask
+      responses:
+        "200":
+          description: The requested task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [tasks]
+      summary: Update supplied fields of a task
+      operationId: updateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskUpdate" }
+      responses:
+        "200":
+          description: Task updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [tasks]
+      summary: Delete a task
+      operationId: deleteTask
+      responses:
+        "200":
+          description: Task deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      message: { type: string, example: Task deleted successfully. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/stats:
+    get:
+      tags: [tasks]
+      summary: Dashboard statistics
+      operationId: getStats
+      responses:
+        "200":
+          description: Aggregate task statistics
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Stats" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /health:
+    get:
+      tags: [system]
+      summary: Liveness probe including database connectivity
+      operationId: health
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: Unhealthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /ready:
+    get:
+      tags: [system]
+      summary: Readiness probe
+      operationId: ready
+      security: []
+      responses:
+        "200":
+          description: Ready to accept traffic
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ready }
+                  database: { type: string, example: ok }
+                  timestamp: { type: string, format: date-time }
+        "503":
+          description: Not ready
+  /metrics:
+    get:
+      tags: [system]
+      summary: Prometheus text-format metrics
+      operationId: metrics
+      security: []
+      responses:
+        "200":
+          description: Prometheus exposition format
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Optional single shared token. Omit when API_KEY is unset.
+  schemas:
+    Task:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Review CI/CD pipeline }
+        description: { type: string, example: Demo data }
+        completed: { type: boolean, example: false }
+        priority: { type: string, enum: [low, medium, high], example: high }
+        due_date: { type: string, format: date, nullable: true, example: "2026-12-20" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    TaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 1000, default: "" }
+        completed: { type: boolean, default: false }
+        priority: { type: string, enum: [low, medium, high], default: medium }
+        due_date: { type: string, format: date, nullable: true }
+    TaskUpdate:
+      type: object
+      description: All fields are optional; omitted fields are unchanged.
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 1000 }
+        completed: { type: boolean }
+        priority: { type: string, enum: [low, medium, high] }
+        due_date: { type: string, format: date, nullable: true }
+    Stats:
+      type: object
+      properties:
+        total: { type: integer, example: 6 }
+        completed: { type: integer, example: 2 }
+        pending: { type: integer, example: 4 }
+        high_priority_pending: { type: integer, example: 1 }
+        overdue: { type: integer, example: 0 }
+        due_soon: { type: integer, example: 3 }
+        completion_rate: { type: number, format: float, example: 33.3 }
+    Success:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+    TaskResponse:
+      allOf:
+        - $ref: "#/components/schemas/Success"
+        - type: object
+          properties:
+            data: { $ref: "#/components/schemas/Task" }
+            message: { type: string }
+    Health:
+      type: object
+      properties:
+        status: { type: string, enum: [healthy, unhealthy] }
+        checks:
+          type: object
+          properties:
+            database: { type: string, enum: [ok, unavailable] }
+        timestamp: { type: string, format: date-time }
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: validation_error }
+            message: { type: string }
+            details:
+              type: object
+              additionalProperties: { type: string }
+  responses:
+    ValidationError:
+      description: Invalid input with field-level details
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Forbidden:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    NotFound:
+      description: Task does not exist
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    TooLarge:
+      description: Request body exceeds 1 MiB
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    UnsupportedMediaType:
+      description: Request body is not application/json
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status }} · CloudTaskOps{% endblock %}
+{% block page_title %}Something went wrong{% endblock %}
+{% block page_subtitle %}Error {{ status }}{% endblock %}
+
+{% block content %}
+<section class="panel error-panel" role="alert">
+  <div class="empty-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+  </div>
+  <p class="error-code">{{ status }} · {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p class="muted">If this problem continues, check the application logs or see the troubleshooting guide.</p>
+  <a class="btn btn-primary" href="{{ url_for('web.dashboard') }}">Back to dashboard</a>
+</section>
+{% endblock %}

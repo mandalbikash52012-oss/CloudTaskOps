@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and replace the placeholder values.
+# terraform.tfvars is git-ignored because it can contain environment-specific data.
+
+aws_region       = "us-east-1"
+project_name     = "cloudtaskops-demo"
+instance_type    = "t3.micro"
+
+# Name of an existing EC2 key pair in the target region.
+key_pair_name    = "REPLACE_WITH_EXisting_KEY_PAIR_NAME"
+
+# Replace with your own public IP followed by /32. Never use 0.0.0.0/0 for SSH.
+allowed_ssh_cidr = "203.0.113.10/32"
+
+# Replace with the CIDR allowed to reach the demo application port.
+allowed_app_cidr = "203.0.113.10/32"
+
+app_port         = 8000

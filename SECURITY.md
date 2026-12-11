@@ -1,0 +1,58 @@
+# Security Policy — CloudTaskOps
+
+## Supported versions
+
+| Version | Supported |
+|---------|-----------|
+| 1.0.x   | Yes       |
+
+This is a **demonstration project**, not a production service. It intentionally
+ships with sample data and a development default signing key so it can be run
+locally with zero setup. Do not expose it publicly with those defaults.
+
+## Reporting a vulnerability
+
+If you find a security issue, please open a private security advisory on the
+GitHub repository rather than a public issue. Include the affected version,
+steps to reproduce, impact and any suggested fix. Do not include real secrets.
+
+## Security controls implemented
+
+| Area | Control |
+|------|---------|
+| Database access | All SQL uses bound parameters (`?`). No string interpolation of user input into SQL. Column names in `UPDATE` come from a fixed whitelist. |
+| Input validation | `app/services/validation.py` validates every API/form field: type, length, allowed priority, ISO date and boolean parsing. Invalid fields produce structured errors. |
+| XSS | Jinja2 autoescaping is enabled in all templates. The frontend never inserts untrusted strings with `innerHTML`. A strict Content-Security-Policy blocks inline scripts. |
+| CSRF | All browser forms include a per-session CSRF token checked with `secrets.compare_digest`. JSON API requests are protected by the JSON content-type requirement and optional API-key authentication. |
+| API access control | Setting `API_KEY` requires the `X-API-Key` header on every `/api/*` request. `/health`, `/ready` and `/metrics` stay public so monitoring works without credentials. |
+| Secure headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. HSTS is added for HTTPS requests. |
+| Request size | `MAX_CONTENT_LENGTH` defaults to 1 MiB; oversized bodies receive HTTP 413. |
+| Secrets | No passwords or API keys are hardcoded. All sensitive values come from environment variables and are listed (empty) in `.env.example`. `.env` is git-ignored. |
+| Container | The image runs as the non-root user `appuser`, contains no build tools, and uses a multi-stage build. No credentials are baked into the image. |
+| Dependencies | Versions are pinned. `pip-audit` scans them in CI; Trivy scans the built image. |
+| Errors | Unexpected exceptions are logged server-side and return a generic message to the client. Error details never include stack traces or secrets. |
+| Proxy handling | `ProxyFix` honours `X-Forwarded-Proto` so HTTPS detection and secure cookies work behind Render's reverse proxy. |
+
+## Known limitations (honest disclosure)
+
+- There is **no user authentication or per-user authorisation**. Everyone who can reach a demo deployment can see and change all tasks. This is acceptable only for a labelled sample-data demonstration.
+- The development default `SECRET_KEY` is insecure. Set a strong random `SECRET_KEY` before any shared deployment.
+- `API_KEY` is a single shared token, not per-user identity. Use a real identity provider for production.
+- SQLite on an ephemeral filesystem loses data on redeploy. Use PostgreSQL for durable production storage.
+- No rate limiting is implemented. Add one before exposing the API to untrusted traffic.
+- The demo has no audit trail of who changed what.
+
+## Safe demonstration checklist
+
+Before sharing a live URL:
+
+1. Set a strong `SECRET_KEY` and a random `API_KEY`.
+2. Set `DEMO_MODE=true` and keep `SEED_DEMO_DATA=true` with sample content only.
+3. Confirm no real names, emails, tokens or internal hostnames appear in tasks.
+4. Keep monitoring dashboards behind your own access controls; never publish Grafana admin credentials.
+5. Understand that the service may sleep on a free tier and data may not survive restarts.
+
+## References
+
+- OWASP Top 10: <https://owasp.org/www-project-top-ten/>
+- Docker security: <https://docs.docker.com/engine/security/>

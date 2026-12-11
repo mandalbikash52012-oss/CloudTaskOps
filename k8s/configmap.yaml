@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudtaskops-config
+  namespace: cloudtaskops
+data:
+  # Non-sensitive runtime settings. Secrets live in a separate Secret object.
+  PORT: "8000"
+  LOG_LEVEL: "INFO"
+  DATABASE_PATH: "/app/instance/cloudtaskops.db"
+  DEMO_MODE: "true"
+  SEED_DEMO_DATA: "true"
+  CSRF_ENABLED: "true"
+  METRICS_ENABLED: "true"
+  SECURE_HEADERS_ENABLED: "true"
+  FLASK_DEBUG: "false"
