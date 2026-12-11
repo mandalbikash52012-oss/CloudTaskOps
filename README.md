@@ -231,8 +231,14 @@ Full reference: [`docs/API.md`](docs/API.md). Machine-readable spec:
 
 Permissions are `contents: read`. **No publish, deploy or credential use is
 configured.** A manual deployment would need explicit authorisation and
-encrypted secrets. Status: file written and syntactically validated locally;
-not executed on GitHub because no remote repository was created.
+encrypted secrets.
+
+**Verified on GitHub:** run `48745450122` on commit `95037df` completed with
+conclusion `success` — both Python 3.12 and 3.13 lint/test jobs and the Docker
+build, smoke test and Trivy scan job all passed. A first run
+(`48743462559`) failed only at Trivy because of vulnerable Debian base packages
+and a stale pip SBOM; both were fixed in the image. Actions are pinned to
+current maintained majors.
 
 ## 12. Kubernetes 🧪
 

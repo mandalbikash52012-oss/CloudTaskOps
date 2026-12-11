@@ -96,10 +96,14 @@ Dependency audit: `python -m pip_audit -r requirements.txt` →
 - `.github/workflows/ci.yml` written; parsed successfully by a YAML parser.
 - Local equivalents of every CI step were executed (Ruff, pytest, coverage,
   pip-audit, Docker build, container smoke test).
-- Trivy image scan step is configured in the workflow. **Trivy itself was not
-  run locally** (the binary is not installed); it will run in GitHub Actions.
-- **The workflow has not run on GitHub** because no remote repository was
-  created. No status badge is claimed.
+- Trivy was run locally using the official `ghcr.io/aquasecurity/trivy` image:
+  first scan found 9 HIGH Debian CVEs plus 1 HIGH from a stale pip SBOM; after
+  the fix the scan exits **0 with zero HIGH/CRITICAL findings**.
+- The workflow **was executed on GitHub**. Run `48743462559` (initial release)
+  failed at the Trivy step. After the fix, run `48745450122` on commit `95037df`
+  completed with conclusion **success**: all three jobs passed. Actions were
+  also upgraded to current maintained majors, removing the Node 20 deprecation
+  annotations. No deployment or credential use is configured.
 
 ## 6. Phase 6 — Render preparation ✅ / deployment not done
 

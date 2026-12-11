@@ -5,15 +5,12 @@ These steps require your own accounts, permission or a browser. They were
 
 ## A. Git and GitHub
 
-- [ ] `cd /Users/bikashmandal/cloudtaskops && git init`
-- [ ] Review `git status --short`; confirm no `.env`, `*.db`, `.tfstate` or
-      `k8s/secret.yaml` files are staged.
-- [ ] Create commits following `GIT_WORKFLOW.md` (only after verifying each
-      phase).
-- [ ] Create a GitHub repository named `cloudtaskops` (public or private).
-- [ ] `git remote add origin <your-repo-url>` and `git push -u origin main`.
-- [ ] Confirm no secret or personal data appears in the repository.
-- [ ] Watch the GitHub Actions run on the push. Paste no badge until it is green.
+- [x] Repository initialised and pushed to
+      `https://github.com/mandalbikash52012-oss/CloudTaskOps`.
+- [x] Commits created for the initial release (`0a22c85`) and the CI fix
+      (`95037df`); no secrets, databases or Terraform state were committed.
+- [x] GitHub Actions run `48745450122` verified as **success** (all jobs green).
+- [ ] Optional: add a CI status badge to `README.md` using your repository URL.
 
 ## B. Render deployment (only when you authorise it)
 
@@ -46,8 +43,8 @@ These steps require your own accounts, permission or a browser. They were
 - [ ] If you want to try Terraform, create an AWS key pair, set restricted
       CIDRs and run `plan` first. Do **not** run `apply` without a budget
       decision; run `destroy` afterwards.
-- [ ] Run Trivy locally if you install it:
-      `trivy image --severity HIGH,CRITICAL cloudtaskops:local`.
+- [x] Trivy scan executed locally via the official container image; zero
+      HIGH/CRITICAL findings after the base-image patch.
 
 ## E. Future improvements (not required for v1.0.0)
 

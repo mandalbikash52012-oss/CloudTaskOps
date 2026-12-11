@@ -28,10 +28,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   beginner guide and resume content.
 
 ### Changed
-- Nothing yet — this is the initial release.
+- GitHub Actions now uses current maintained action major versions and a pinned
+  Trivy action release.
 
 ### Fixed
-- Nothing yet — this is the initial release.
+- CI Trivy scan: patched vulnerable Debian base packages and removed a stale
+  third-party pip SBOM (`bom.cdx.json`) that caused a false `setuptools` CVE
+  finding. GitHub Actions run `48745450122` is green.
 
 ### Security
 - Dependency audit at build time; container image scanning in CI.
