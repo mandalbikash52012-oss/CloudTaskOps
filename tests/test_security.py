@@ -94,6 +94,25 @@ def test_demo_mode_hides_mutation_controls(demo_client):
     assert "Read-only</span>" in html
 
 
+def test_session_cookie_flags_are_explicit(secured_client):
+    """Local HTTP sessions are HttpOnly and SameSite=Lax but not Secure."""
+    response = secured_client.get("/")
+    cookie = response.headers.get("Set-Cookie", "")
+    assert "HttpOnly" in cookie
+    assert "SameSite=Lax" in cookie
+    assert "Secure" not in cookie
+
+
+def test_session_cookie_is_secure_behind_https_proxy(secured_client):
+    """ProxyFix lets the app detect Render's HTTPS proxy and set Secure."""
+    response = secured_client.get(
+        "/",
+        base_url="https://cloudtaskops.test",
+        headers={"X-Forwarded-Proto": "https"},
+    )
+    assert "Secure" in response.headers.get("Set-Cookie", "")
+
+
 def test_demo_mode_blocks_even_with_valid_api_key(db_path):
     app = create_app(
         {

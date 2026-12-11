@@ -33,6 +33,10 @@ steps to reproduce, impact and any suggested fix. Do not include real secrets.
 | Dependencies | Versions are pinned. `pip-audit` scans them in CI; Trivy scans the built image. |
 | Errors | Unexpected exceptions are logged server-side and return a generic message to the client. Error details never include stack traces or secrets. |
 | Proxy handling | `ProxyFix` honours `X-Forwarded-Proto` so HTTPS detection and secure cookies work behind Render's reverse proxy. |
+| Session cookies | `HttpOnly` and `SameSite=Lax` are explicit; `Secure` is set automatically when the request is detected as HTTPS. |
+| Redirects | The web "complete" route follows only same-origin or relative `Referer` values. |
+| Local exposure | Application and monitoring ports bind to `127.0.0.1` by default; Grafana requires a locally generated password from `monitoring/.env`. |
+| Supply chain | Gitleaks secret scan, pip-audit, SHA-pinned actions, Trivy image gate and a CycloneDX SBOM run in CI. |
 
 ## Known limitations (honest disclosure)
 
@@ -52,6 +56,12 @@ Before sharing a live URL:
 3. Confirm no real names, emails, tokens or internal hostnames appear in tasks.
 4. Keep monitoring dashboards behind your own access controls; never publish Grafana admin credentials.
 5. Understand that the service may sleep on a free tier and data may not survive restarts.
+
+## Detailed verification
+
+Control-by-control evidence, scanner limitations and the Gitleaks/Trivy false
+positive history are in [docs/SECURITY.md](docs/SECURITY.md) and
+[ENGINEERING_AUDIT.md](ENGINEERING_AUDIT.md).
 
 ## References
 

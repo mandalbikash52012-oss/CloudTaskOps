@@ -7,10 +7,9 @@ Make each commit only after you have actually completed and verified that phase.
 ## Initial setup
 
 ```bash
-cd /Users/bikashmandal/cloudtaskops
-git init
-git add .gitignore .env.example LICENSE README.md IMPLEMENTATION_PLAN.md
-git commit -m "chore: initialise CloudTaskOps project structure"
+git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git
+cd CloudTaskOps
+git status --short --branch
 ```
 
 ## Suggested phase commits
@@ -45,7 +44,7 @@ git merge feature/phase-1-app
 git status --short          # confirm no .env, *.db or secret files are staged
 ruff format --check app tests run.py wsgi.py
 ruff check app tests run.py wsgi.py
-python -m pytest --cov=app --cov-fail-under=80
+python -m pytest --cov=app --cov-fail-under=90
 ```
 
 Pushing to GitHub and creating a remote repository are **manual steps** and are

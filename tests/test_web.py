@@ -120,6 +120,27 @@ def test_csrf_valid_token_is_accepted(secured_client):
     assert response.status_code == 302
 
 
+def test_complete_rejects_external_referrer(client):
+    """A forged Referer must not turn a form POST into an open redirect."""
+    task_id = _task_id(client)
+    response = client.post(
+        f"/tasks/{task_id}/complete",
+        headers={"Referer": "https://evil.example/phishing"},
+    )
+    assert response.status_code == 302
+    assert "evil.example" not in response.headers["Location"]
+
+
+def test_complete_allows_same_origin_referrer(client):
+    task_id = _task_id(client)
+    response = client.post(
+        f"/tasks/{task_id}/complete",
+        headers={"Referer": "http://localhost/tasks"},
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "http://localhost/tasks"
+
+
 def test_web_filters_are_applied(client):
     html = client.get("/?status=completed").data.decode()
     assert "Review CI/CD pipeline" not in html

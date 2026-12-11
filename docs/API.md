@@ -4,7 +4,7 @@ Base URL:
 
 - Local Python: `http://127.0.0.1:5000`
 - Docker Compose: `http://127.0.0.1:8000`
-- Render: `https://<your-service>.onrender.com`
+- Render: `https://cloudtaskops.onrender.com`
 
 All request and response bodies are JSON (`application/json`) except
 `/metrics`, which is Prometheus text. A machine-readable OpenAPI 3.0 document
@@ -160,7 +160,7 @@ If the `API_KEY` environment variable is set, every `/api/*` request must
 include:
 
 ```bash
-curl -H 'X-API-Key: YOUR_TOKEN' http://127.0.0.1:8000/api/tasks
+curl -H "X-API-Key: $API_KEY" http://127.0.0.1:8000/api/tasks
 ```
 
 A missing or wrong key returns `403 Forbidden` with `error.code = "forbidden"`.

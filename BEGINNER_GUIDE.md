@@ -200,7 +200,7 @@ when a condition stays true for a set time.
 
 | Command | In English |
 |---------|------------|
-| `cd /Users/bikashmandal/cloudtaskops` | Move into the project folder. |
+| `git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git && cd CloudTaskOps` | Get the code and move into the project folder. |
 | `ls -la` | List files, including hidden ones. |
 | `python3 -m venv .venv` | Create a private Python environment. |
 | `source .venv/bin/activate` | Start using that environment. |

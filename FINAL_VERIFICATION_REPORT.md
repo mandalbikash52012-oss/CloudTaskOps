@@ -1,166 +1,162 @@
-# Final verification report — CloudTaskOps
+# Final engineering verification report — CloudTaskOps
 
 **Date:** 2026-12-11
-**Environment:** macOS (`darwin`), Apple Silicon ARM64, Python 3.15.2,
-Docker Engine 29.1.5 (`linux/aarch64`), Terraform 1.17.3, kubectl 1.37.3.
+**Branch:** `engineering-upgrade` (from `main` at `ac35d9a`)
+**Environment:** macOS `darwin arm64` (Apple Silicon M4), Python 3.15.2,
+Docker Engine 29.10.1 (`linux/aarch64` daemon), minikube v1.39.0,
+kubectl v1.37.3, Terraform v1.17.3, promtool (Homebrew), Google Chrome 158.
 
-> This report records only commands that were actually executed and results
-> that were actually observed. Nothing here is copied from a template of
-> "expected" results.
-
----
-
-## 1. Phase 1 — application and database ✅
-
-| Check | Command | Observed result |
-|-------|---------|-----------------|
-| Application starts | `python` smoke script using `create_app(testing)` | App created; blueprints `web`, `api`, `system` registered. |
-| Web pages | `GET /`, `GET /tasks` via test client | HTTP 200; HTML contained `CloudTaskOps`, progress cards and sample tasks. |
-| API read | `GET /api/tasks`, `GET /api/stats` | HTTP 200; 6 sample tasks; stats `total=6, completed=2, completion_rate=33.3`. |
-| API write | `POST`, `GET`, `PUT`, `DELETE` via test client | 201 → 200 → 200 → 200; `Location` header correct; task removed afterwards. |
-| Database | `sqlite3 PRAGMA table_info(tasks)` | Eight expected columns in correct order; sample rows seeded exactly once. |
-
-## 2. Phase 2 — UI/UX ✅
-
-- Dashboard template renders the brand, sidebar, top bar, four summary cards,
-  progress bar, filters, task table, both dialogs and the footer.
-- Styles use CSS variables with a `[data-theme="dark"]` block and responsive
-  breakpoints at 1024 px, 860 px and 640 px (table becomes cards on mobile).
-- JavaScript handles theme persistence, mobile menu, create/edit/delete
-  dialogs, toast dismissal and debounced client-side search.
-- Verified indirectly by the reported HTML length (~26 KB) and the presence of
-  branding text in the rendered response.
-- Three **real screenshots** were captured with headless Chrome from the running
-  app: `docs/screenshots/dashboard-light.png`, `dashboard-dark.png` and
-  `dashboard-narrow.png`. All three were visually inspected. Headless Chrome
-  enforces a 500 px minimum width, so the narrow image is at 500 px, not 390 px.
-
-## 3. Phase 3 — tests and lint ✅
-
-Executed:
-
-```bash
-ruff check app tests run.py wsgi.py
-ruff format --check app tests run.py wsgi.py
-python -m pytest --cov=app --cov-report=term-missing -q
-```
-
-Observed:
-
-```text
-All checks passed!
-22 files already formatted
-87 passed in 0.53s
-TOTAL 550 statements, 23 missed, 124 branches, 15 partial, 94.4% coverage
-```
-
-Per-module coverage:
-
-| Module | Coverage |
-|--------|----------|
-| `app/api/routes.py` | 100.0% |
-| `app/config.py` | 89.2% |
-| `app/db/database.py` | 100.0% |
-| `app/errors.py` | 100.0% |
-| `app/health.py` | 86.7% |
-| `app/logging_config.py` | 96.8% |
-| `app/metrics.py` | 100.0% |
-| `app/middleware.py` | 91.5% |
-| `app/models/task.py` | 95.3% |
-| `app/services/task_service.py` | 100.0% |
-| `app/services/validation.py` | 91.3% |
-| `app/web/routes.py` | 87.5% |
-
-Two failures were found and fixed during development:
-1. A schema test did not initialise the database — fixed by calling `init_db()`.
-2. A web form to a missing task returned 302 instead of 404 — fixed by letting
-   `NotFoundError` propagate from web routes.
-
-Dependency audit: `python -m pip_audit -r requirements.txt` →
-**No known vulnerabilities found**.
-
-## 4. Phase 4 — Docker ✅
-
-| Check | Observed result |
-|-------|-----------------|
-| `docker build -t cloudtaskops:local .` | Build succeeded on `linux/arm64`. |
-| Image size | 233 MB. |
-| `docker run ... -p 8000:8000` | Container started; `/health` returned HTTP 200 with `{"status":"healthy"}`. |
-| `/ready`, `/api/stats` inside container | HTTP 200 with expected JSON. |
-| `docker exec <container> whoami` | `appuser` (non-root confirmed). |
-| `docker inspect .State.Health.Status` | `healthy` after the start period. |
-| `docker compose config -q` | Valid. |
-
-## 5. Phase 5 — CI/CD and security ✅
-
-- `.github/workflows/ci.yml` written; parsed successfully by a YAML parser.
-- Local equivalents of every CI step were executed (Ruff, pytest, coverage,
-  pip-audit, Docker build, container smoke test).
-- Trivy was run locally using the official `ghcr.io/aquasecurity/trivy` image:
-  first scan found 9 HIGH Debian CVEs plus 1 HIGH from a stale pip SBOM; after
-  the fix the scan exits **0 with zero HIGH/CRITICAL findings**.
-- The workflow **was executed on GitHub**. Run `48743462559` (initial release)
-  failed at the Trivy step. After the fix, run `48745450122` on commit `95037df`
-  completed with conclusion **success**: all three jobs passed. Actions were
-  also upgraded to current maintained majors, removing the Node 20 deprecation
-  annotations. Later runs including `48745924036` also completed with
-  conclusion `success`. No deployment or credential use is configured in CI.
-
-## 6. Phase 6 — Render deployment ✅
-
-- Official Render pages for free tier, Docker, Blueprint spec and web services
-  were fetched on 2026-12-11 and summarised in `docs/DEPLOYMENT.md`.
-- `render.yaml` parsed successfully as YAML and was used to create the free
-  Docker web service from GitHub.
-- **Live service verified:** <https://cloudtaskops.onrender.com>.
-  `GET /`, `/health`, `/ready`, `/api/tasks`, `/api/stats` and `/metrics` all
-  returned HTTP 200 with expected JSON/text. Response headers included CSP,
-  HSTS, `nosniff`, `DENY` and `x-render-origin-server: gunicorn`.
-- Before the read-only fix, unauthorised write probes reached the handlers
-  (`POST` returned 400 validation, `DELETE` returned 404). After the fix, the
-  same probes return HTTP 403 with `error.code = "forbidden"` locally, and the
-  live service runs with `DEMO_MODE=true`.
-- 87 automated tests include 5 new read-only tests covering API mutations, web
-  form mutations, read endpoints, hidden UI controls and API-key clients.
-- No payment information was entered and no paid resources were created.
-
-## 7. Phase 7 — optional demonstrations ✅
-
-| Demonstration | Verification |
-|---------------|--------------|
-| Kubernetes | `kubectl kustomize k8s/` rendered 152 lines with no warnings after replacing deprecated `commonLabels` with `labels`. No cluster was created. |
-| Terraform | `terraform fmt -check -recursive` passed; `terraform init -backend=false` succeeded; `terraform validate` → "Success! The configuration is valid." No `plan` with credentials, `apply` or `destroy` was run. |
-| Prometheus config | `promtool check config` → valid, 1 rule file found. |
-| Alert rules | `promtool check rules` → 4 rules found and valid. |
-| Grafana dashboard | JSON parsed; provisioning mounted; dashboard "CloudTaskOps - Application Overview" appeared in `GET /api/search`. |
-| Live local monitoring stack | Compose stack started; both targets `up`; `sum(cloudtaskops_http_requests_total)` returned 22; all 4 alert rules loaded; Grafana API health HTTP 200. Stack then stopped and volumes removed. |
-
-A real issue was found and fixed: with two Gunicorn workers, in-process
-Prometheus counters were split across processes and a scrape could return no
-series. The image now uses **one worker with four threads**, and the behaviour
-was re-verified (request counters appeared on `/metrics` and in Prometheus).
-
-## 8. Phase 8 — documentation ✅
-
-All requested documents exist: README, architecture, API guide, OpenAPI spec,
-deployment, troubleshooting, security, contributing, changelog, license,
-interview guide (50 Q&A), resume content, beginner guide, implementation plan,
-git workflow, this report and the manual checklist.
+> Every result below was observed in this session. Commands that were not run
+> are named explicitly in the limitations section. No public service was
+> mutated, no AWS resource was created and no paid infrastructure was used.
 
 ---
 
-## Honest summary of what is NOT done
+## 1. Application, tests and static quality
 
-- Screenshots were captured for the dashboard (light, dark, narrow, read-only);
-  none of dialogs or the monitoring UI were taken.
-- No AWS resources provisioned; no Kubernetes cluster created.
-- No user authentication, rate limiting or PostgreSQL implementation.
-- No measured performance improvements or user numbers.
-- Free-tier Render data is ephemeral; the demo is intentionally read-only.
+| Check | Exact command | Result |
+|-------|---------------|--------|
+| Tests + coverage | `.venv/bin/python -m pytest -q --cov=app --cov-report=term-missing` | `91 passed in 1.12s`; `TOTAL 569 stmts, 22 miss, 134 branch, 16 partial, 94.6%` |
+| Format | `.venv/bin/ruff format --check app tests run.py wsgi.py` | `22 files already formatted` |
+| Lint | `.venv/bin/ruff check app tests run.py wsgi.py` | `All checks passed!` |
+| Dependencies | `.venv/bin/python -m pip_audit -r requirements.txt` | `No known vulnerabilities found` |
+| CI YAML parse | `python -c "import yaml; yaml.safe_load(...)"` | Valid; jobs `lint-and-test`, `secrets`, `container` |
+| Action pin audit | `grep -oE '[0-9a-f]{40}' .github/workflows/ci.yml` | 11 full 40-character SHAs |
 
-## Overall status
+New tests added in this upgrade cover explicit cookie flags, Secure cookies
+behind an HTTPS proxy, and rejection of external `Referer` redirects. All 91
+tests use isolated temporary SQLite databases.
 
-All eight implementation phases are complete at the level of working local
-code, verified tests, validated configuration and honest documentation. The
-remaining actions require a human account, explicit permission or a browser —
-they are listed in `MANUAL_STEPS_CHECKLIST.md`.
+## 2. Container build and runtime
+
+| Check | Exact command | Result |
+|-------|---------------|--------|
+| Build | `docker build -t cloudtaskops:local .` | Succeeded on `linux/aarch64`; multi-stage, cached layers |
+| Compose validity | `docker compose config` | Valid; `host_ip: 127.0.0.1`, `cpus: 0.5`, `mem_limit: 536870912` |
+| Container start | `DEMO_MODE=true docker compose up -d --build` | Container `cloudtaskops-app` started |
+| Health | `curl http://127.0.0.1:8000/health` | HTTP 200 `{"status":"healthy","checks":{"database":"ok"}}` |
+| Listener | `lsof -nP -iTCP:8000 -sTCP:LISTEN` | `TCP 127.0.0.1:8000 (LISTEN)` — loopback only |
+| Invalid request | `curl '.../api/tasks?status=bad'` | HTTP 400 structured `validation_error` |
+| Non-root (container) | `docker exec <container> whoami` (recorded previously; K8s re-verified this session) | `appuser` |
+
+**Architectures actually built and tested:** `linux/arm64` only. No amd64
+build was attempted or verified.
+
+## 3. Security scanning
+
+| Check | Exact command | Result |
+|-------|---------------|--------|
+| Container vulnerabilities | `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:0.36.0 image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH --format json --output /out/trivy-report.json cloudtaskops:local` | Exit 0; 0 HIGH/CRITICAL in Debian OS and Python targets |
+| Trivy DB | same run | DB downloaded on first run (147.57 MiB), reused thereafter |
+| Secret scan | `docker run -v "$(pwd):/repo" zricethezav/gitleaks:latest detect --no-banner --redact --config /repo/.gitleaks.toml -s /repo` | 4 commits scanned, `no leaks found` (exit 0) |
+| False positives | initial Gitleaks run | 3 hits from historical documentation curl commands; fixed with narrow `.gitleaks.toml` `regexTarget="match"` allowlist, no default rule disabled |
+| SBOM | `docker run -v /var/run/docker.sock:/var/run/docker.sock -v /tmp/oct-sbom:/out anchore/syft:latest cloudtaskops:local -o cyclonedx-json=/out/cloudtaskops.cdx.json` | CycloneDX 1.7, 2799 components, 969 KB |
+| No committed secrets | `git grep` regex scan of tracked files | No AWS keys, private keys or literal passwords found |
+
+**Scanner limitation recorded verbatim:** Trivy warned
+`This OS version is no longer supported by the distribution: debian 13.8` and
+that vulnerability detection may be insufficient. A green scan therefore proves
+only that no known fixed HIGH/CRITICAL findings were reported at scan time with
+the database used; it does not prove the image is vulnerability-free.
+
+## 4. Kubernetes (real local deployment)
+
+| Check | Exact command | Result |
+|-------|---------------|--------|
+| Cluster start | `minikube start --driver=docker --memory=4096 --cpus=2` | Kubernetes v1.37.0, containerd 2.3.4, node `Ready` after 13 s |
+| Image load | `docker build -t cloudtaskops:local . && minikube image load cloudtaskops:local` | Image visible in minikube (~61.3 MB) |
+| Manifest render | `kubectl kustomize k8s/` | 152 lines |
+| Apply | `kubectl apply -k k8s/` | namespace, ConfigMap, Service, PVC, Deployment created |
+| Rollout | `kubectl rollout status deployment/cloudtaskops -n cloudtaskops --timeout=180s` | `successfully rolled out` |
+| Pod | `kubectl get pods -n cloudtaskops -o wide` | `cloudtaskops-6f788c5c9d-55rjm` 1/1 Running, 0 restarts |
+| Service | `kubectl get svc -n cloudtaskops` | ClusterIP `10.111.148.13:80/TCP` |
+| Connectivity | `kubectl port-forward ... 18080:80` + curl | `/health` 200, `/ready` 200, `/api/stats` 200 (total 6, 33.3%) |
+| Demo protection | POST via port-forward | HTTP 403 `forbidden` |
+| Non-root | `kubectl exec ... -- id` | `uid=1000 gid=1000 groups=1000` |
+| Probes | `kubectl describe pod ...` | startup `/ready` (5 s/12), readiness `/ready` (10 s), liveness `/health` (20 s) |
+| Controlled restart | `kubectl delete pod ... --wait=false` then rollout status | New pod `cloudtaskops-6f788c5c9d-v6wd4` 1/1 Running; `/health` 200 after recovery |
+| Persistence | `kubectl get pvc -n cloudtaskops` | `cloudtaskops-data` Bound, 1Gi RWO, `standard` |
+| Cleanup command | `kubectl delete -k k8s/ && minikube stop` | Documented in [docs/KUBERNETES.md](docs/KUBERNETES.md); cleanup intentionally deferred until after this report |
+
+No managed cluster was created and no Secret with real values was applied
+(the repository contains only `secret.yaml.example`).
+
+## 5. Terraform and Prometheus
+
+| Check | Exact command | Result |
+|-------|---------------|--------|
+| Format | `terraform fmt -check -recursive terraform` | Passed (no output) |
+| Validate | `cd terraform && terraform validate` | `Success! The configuration is valid.` |
+| Variable validation | Review + `terraform validate -var='allowed_ssh_cidr=0.0.0.0/0'` | Six validation blocks added; note: `validate` does not evaluate variable values, so this particular command still returned Success. Enforcement occurs at `plan`/`apply`, which were not run. |
+| Prom config | `promtool check config monitoring/prometheus.yml` | `SUCCESS: 1 rule files found`; config valid |
+| Alert rules | `promtool check rules monitoring/alert_rules.yml` | `SUCCESS: 4 rules found` |
+
+Real defects fixed here: the Prometheus `rule_files` entry changed from a
+container-absolute path to a relative one so local validation works, and the
+error-rate expression changed from `clamp_min(..., 1)` to `clamp_min(..., 0.001)`
+so the value remains a fraction at low traffic. The same expression was
+corrected in the Grafana dashboard JSON.
+
+## 6. Monitoring and controlled load test
+
+| Check | Command / method | Result |
+|-------|------------------|--------|
+| App load | `ab -n 200 -c 5 http://127.0.0.1:8000/health` | 200 complete, 0 failed; 360.08 req/s; mean 13.886 ms; p95 61 ms; p100 64 ms |
+| API load | `ab -n 100 -c 5 http://127.0.0.1:8000/api/tasks` | 100 complete, 0 failed; 318.51 req/s; mean 15.698 ms |
+| Monitoring start | `docker compose -f monitoring/docker-compose.monitoring.yml up -d` | Prometheus and Grafana started with loopback ports |
+| Scrape targets | `curl .../api/v1/targets` | `cloudtaskops up`, `prometheus up`; no lastError |
+| Metric collection | `sum(cloudtaskops_http_requests_total)` | `508` samples |
+| Alert rules loaded | `curl .../api/v1/rules` | 1 group, 4 rules |
+| Grafana auth | `curl -u admin:<generated> .../api/health` | HTTP 200, Grafana 12.2.0, database ok |
+| Dashboard | `curl -u admin:<generated> .../api/search?type=dash-db` | `CloudTaskOps - Application Overview` provisioned |
+| Screenshots | headless Chrome 158, 1440x1000 | [Prometheus](docs/screenshots/prometheus-overview.png) and [Grafana](docs/screenshots/grafana-dashboard.png) captured from the live local stack |
+
+The Grafana screenshot was captured after a temporary, uncommitted local
+overlay enabled anonymous *Viewer* access; the container was then recreated
+with the committed configuration, and anonymous access returned HTTP 302.
+No dashboard password or session was committed.
+
+## 7. Public demonstration and live service
+
+| Check | Command | Result |
+|-------|---------|--------|
+| Live health | `curl https://cloudtaskops.onrender.com/health` | HTTP 200, `{"status":"healthy","checks":{"database":"ok"}}` |
+| Live readiness | `curl .../ready` | HTTP 200 `{"status":"ready"}` |
+| Live tasks | `curl .../api/tasks` | HTTP 200, count 6 |
+| Read-only probe | `curl -X POST -H 'Content-Type: application/json' -d '{"title":"probe"}' .../api/tasks` | HTTP 403 `{"code":"forbidden", ...}`; no mutation occurred |
+| Security headers | `curl -sSI .../` | CSP, HSTS, `nosniff`, `DENY`, `Referrer-Policy`, `x-render-origin-server: gunicorn` |
+
+GitHub Actions history was checked via the GitHub API: runs `48745450122`,
+`48745924036` and `48755275521` all have `conclusion: success`. The
+**upgraded workflow has not yet run remotely** because pushing requires approval.
+
+## 8. Documentation accuracy
+
+- A relative-link checker over all tracked Markdown reported **0 broken links**.
+- `grep -R '/Users/'` over tracked docs returned no machine-specific instructions;
+  the only remaining mention is quoted audit evidence.
+- README, release notes, résumé and interview material use the verified
+  figures: 91 tests, 94.6% coverage, arm64-only build, real Minikube run.
+- All five requested Mermaid diagram types exist: system architecture
+  (README + `docs/ARCHITECTURE.md`), application request flow
+  (`docs/ARCHITECTURE.md`), CI pipeline (`docs/CI.md`), cloud deployment flow
+  (`docs/DEPLOYMENT.md`) and monitoring architecture (`docs/MONITORING.md`).
+
+## 9. Limitations and work not performed
+
+- No `terraform plan` with AWS credentials, `apply`, `destroy` or AWS resource.
+- No managed Kubernetes cluster and no amd64 Docker build.
+- No push, tag, release publication, merge or cloud configuration change.
+- No automated deployment: CI validates only.
+- No historical uptime, customer traffic or performance-improvement claim.
+  The [demonstration SLO](docs/SLO.md) contains proposed targets only.
+- No screenshots of dialogs or of the public Render UI were fabricated; the
+  four original application screenshots and two new monitoring screenshots are
+  genuine files captured from running software.
+- Free-tier Render data is ephemeral; the service may sleep when idle.
+
+## 10. Overall status
+
+All checks that can be executed locally without credentials or payments were
+executed and recorded. Remaining actions (push, observe the upgraded GitHub
+Actions run, tag/release, any deployment change) require explicit approval.
