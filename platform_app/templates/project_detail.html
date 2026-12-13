@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block heading %}{{ project.name }}{% endblock %}
+{% block subheading %}{{ project.description or 'No description' }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Progress: {{ progress }}%</h2>
+  <div class="progress" style="height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden">
+    <div style="height:100%;width:{{ progress }}%;background:var(--primary)"></div>
+  </div>
+</section>
+<section class="card">
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{{ url_for('platform.task_new', workspace_id=project.workspace_id) }}">New task</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.board', workspace_id=project.workspace_id) }}">Kanban board</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.tasks_export', workspace_id=project.workspace_id) }}">Export CSV</a>
+  </div>
+  {% if tasks %}<table><thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due</th></tr></thead><tbody>
+  {% for t in tasks %}<tr><td><a href="{{ url_for('platform.task_detail', task_id=t.id) }}">{{ t.title }}</a></td>
+  <td>{{ t.status }}</td><td>{{ t.priority }}</td><td>{{ t.due_date or '—' }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<div class="empty"><strong>No tasks in this project</strong><p>Add the first task to start tracking progress.</p></div>{% endif %}
+</section>
+{% endblock %}

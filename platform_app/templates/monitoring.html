@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block heading %}Monitoring{% endblock %}
+{% block subheading %}Actual check history for configured services{% endblock %}
+{% block content %}
+<section class="grid grid-3">
+  <div class="stat"><span>Services</span><strong>{{ services|length }}</strong></div>
+  <div class="stat"><span>Checks recorded</span><strong>{{ checks|length }}</strong></div>
+  <div class="stat"><span>Successful checks</span><strong>{{ success_count }}</strong></div>
+</section>
+<section class="card">
+{% if services %}<table><thead><tr><th>Service</th><th>URL</th><th>Last status</th><th>Response</th></tr></thead><tbody>
+{% for s in services %}<tr><td><a href="{{ url_for('platform.service_detail', service_id=s.id) }}">{{ s.name }}</a></td>
+<td class="muted">{{ s.url }}</td><td>{{ s.last_status_code or '—' }}</td><td>{{ s.last_response_ms or '—' }} ms</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>Nothing to monitor</strong><p>Add a service first.</p></div>{% endif %}
+</section>
+{% endblock %}

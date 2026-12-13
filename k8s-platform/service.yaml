@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: platform-app
+  namespace: cloudtaskops-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: platform-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block heading %}{{ incident.title }}{% endblock %}
+{% block subheading %}{{ incident.severity }} · {{ incident.status }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Status and resolution</h2>
+  <p class="muted">{{ incident.description }}</p>
+  <form method="post" action="{{ url_for('platform.incident_status', incident_id=incident.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="grid grid-2">
+      <div class="form-row"><label for="status">Status</label><select id="status" name="status">
+        {% for s in ['open','investigating','mitigated','resolved'] %}<option value="{{ s }}"{% if incident.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="form-row"><label for="resolution_notes">Resolution notes (used when resolved)</label>
+        <textarea id="resolution_notes" name="resolution_notes" rows="3" maxlength="4000">{{ incident.resolution_notes }}</textarea></div>
+    </div>
+    <button class="btn btn-primary" type="submit">Update incident</button>
+  </form>
+</section>
+<section class="grid grid-2">
+  <div class="card">
+    <h2>Timeline</h2>
+    <ul class="timeline">{% for event in timeline %}
+      <li>{{ event.message }}<br><small class="muted">{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</small></li>
+    {% else %}<li>No events recorded.</li>{% endfor %}</ul>
+    <h3 style="margin-top:18px">Post-incident review</h3>
+    <form method="post" action="{{ url_for('platform.incident_review', incident_id=incident.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-row"><label for="resolution_notes">Review notes</label><textarea id="resolution_notes" name="resolution_notes" rows="4" required maxlength="4000">{{ incident.resolution_notes }}</textarea></div>
+      <button class="btn btn-secondary" type="submit">Save review</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Comments</h2>
+    {% for c in comments %}<p><strong>{{ author_names[c.author_id] if author_names is defined else 'User' }}</strong>: {{ c.body }}</p>{% else %}<p class="muted">No comments.</p>{% endfor %}
+    <form method="post" action="{{ url_for('platform.incident_comment', incident_id=incident.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-row"><label for="body">Add comment</label><textarea id="body" name="body" rows="3" required maxlength="2000"></textarea></div>
+      <button class="btn btn-secondary" type="submit">Comment</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

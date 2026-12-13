@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block heading %}Incidents{% endblock %}
+{% block subheading %}Track, investigate and resolve service disruptions{% endblock %}
+{% block content %}
+<section class="grid grid-3">
+  <div class="stat"><span>Total incidents</span><strong>{{ incidents|length }}</strong></div>
+  <div class="stat"><span>Open / active</span><strong>{{ active_count }}</strong></div>
+  <div class="stat"><span>Mean time to resolution</span><strong>{{ mttr if mttr is not none else '—' }}</strong><small>minutes from real records</small></div>
+</section>
+<section class="card">
+  <div class="toolbar"><a class="btn btn-primary" href="{{ url_for('platform.incident_new', workspace_id=workspace.id) }}">New incident</a></div>
+{% if incidents %}<table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+{% for i in incidents %}<tr><td><a href="{{ url_for('platform.incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td>
+<td><span class="badge badge-{{ i.severity.lower() }}">{{ i.severity }}</span></td><td>{{ i.status }}</td>
+<td class="muted">{{ i.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+<td><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.incident_detail', incident_id=i.id) }}">Open</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>No incidents</strong><p>Create one, or let service monitoring open one automatically.</p></div>{% endif %}
+</section>
+{% endblock %}

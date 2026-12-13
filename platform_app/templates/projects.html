@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block heading %}Projects{% endblock %}
+{% block subheading %}Group tasks into deliverables{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-primary" href="{{ url_for('platform.project_new', workspace_id=workspace.id) }}">New project</a></div>
+<section class="card">
+{% if projects %}<table><thead><tr><th>Name</th><th>Status</th><th>Tasks</th><th>Created</th><th></th></tr></thead><tbody>
+{% for p in projects %}
+<tr><td><a href="{{ url_for('platform.project_detail', project_id=p.id) }}">{{ p.name }}</a></td>
+<td><span class="badge badge-info">{{ p.status }}</span></td>
+<td>{{ task_counts[p.id] if task_counts is defined else '' }}</td>
+<td class="muted">{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+<td><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.project_detail', project_id=p.id) }}">Open</a></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty"><strong>No projects yet</strong><p>Create a project to organise tasks.</p></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+# Additional pinned dependencies for the authenticated CloudTaskOps platform.
+# Install with: pip install -r requirements.txt -r requirements-platform.txt
+# Kept separate so the existing public read-only demo keeps its minimal runtime.
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+Mako==1.4.3
+psycopg==3.3.10
+psycopg-binary==3.3.10
+requests==2.34.2
+email-validator==2.4.0
+dnspython==2.9.2
+typing-extensions==4.16.0
+PyYAML==6.0.4

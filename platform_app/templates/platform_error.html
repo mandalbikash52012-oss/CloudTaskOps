@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Error · CloudTaskOps{% endblock %}
+{% block heading %}Something went wrong{% endblock %}
+{% block content %}
+<section class="card" role="alert">
+  <div class="empty">
+    <strong>{{ error.code if error else 500 }}</strong>
+    <p>{{ error.description if error else 'An unexpected error occurred. Check the application logs.' }}</p>
+    <a class="btn btn-primary" href="{{ url_for('platform.overview') }}">Back to overview</a>
+  </div>
+</section>
+{% endblock %}

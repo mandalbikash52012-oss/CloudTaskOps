@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cloudtaskops-platform
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - deployment.yaml
+  - service.yaml
+
+labels:
+  - pairs:
+      project: cloudtaskops-platform
+      managed-by: kustomize
+    includeSelectors: true

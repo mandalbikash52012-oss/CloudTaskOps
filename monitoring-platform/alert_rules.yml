@@ -1,0 +1,51 @@
+# Alert rules for the authenticated platform's own Prometheus metrics.
+groups:
+  - name: cloudtaskops-platform
+    rules:
+      - alert: PlatformInstanceDown
+        expr: up{job=~"platform-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Platform metrics endpoint unreachable"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for 1 minute."
+
+      - alert: PlatformHighErrorRate
+        expr: |
+          sum(rate(platform_http_errors_total[5m]))
+          / clamp_min(sum(rate(platform_http_requests_total[5m])), 0.001) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Platform HTTP error rate above 5%"
+
+      - alert: PlatformHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(platform_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Platform p95 latency above 500ms"
+
+      - alert: PlatformJobFailures
+        expr: sum(increase(platform_job_failures_total[15m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Background jobs failed"
+          description: "Check the platform automation page and JSON logs."
+
+      - alert: PlatformRecentlyRestarted
+        expr: platform_uptime_seconds < 60
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "Platform process restarted recently"

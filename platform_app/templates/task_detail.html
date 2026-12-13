@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block heading %}{{ task.title }}{% endblock %}
+{% block subheading %}Status: {{ task.status }} · Priority: {{ task.priority }}{% endblock %}
+{% block content %}
+<section class="card">
+<form method="post" action="{{ url_for('platform.task_update', task_id=task.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="title">Title</label><input id="title" name="title" value="{{ task.title }}" required maxlength="200"></div>
+  <div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="4000">{{ task.description }}</textarea></div>
+  <div class="grid grid-3">
+    <div class="form-row"><label for="status">Status</label><select id="status" name="status">
+      {% for s in ['todo','in_progress','review','done'] %}<option value="{{ s }}"{% if task.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="priority">Priority</label><select id="priority" name="priority">
+      {% for p in ['low','medium','high','critical'] %}<option value="{{ p }}"{% if task.priority == p %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="due_date">Due date</label><input id="due_date" name="due_date" type="date" value="{{ task.due_date or '' }}"></div>
+  </div>
+  <button class="btn btn-primary" type="submit">Save changes</button>
+</form>
+<form method="post" action="{{ url_for('platform.task_delete', task_id=task.id) }}" class="confirm-form" style="margin-top:10px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-danger" type="submit">Delete task</button>
+</form>
+</section>
+<section class="grid grid-2">
+  <div class="card">
+    <h2>Activity</h2>
+    {% if comments %}<ul class="timeline">{% for c in comments %}
+      <li><strong>{{ author_names[c.author_id] if author_names is defined else 'User' }}</strong> · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }}<br>{{ c.body }}</li>
+    {% endfor %}</ul>{% else %}<div class="empty"><strong>No comments yet</strong></div>{% endif %}
+    <form method="post" action="{{ url_for('platform.task_comment', task_id=task.id) }}" style="margin-top:12px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-row"><label for="body">Add a comment</label><textarea id="body" name="body" rows="3" required maxlength="2000"></textarea></div>
+      <button class="btn btn-secondary" type="submit">Comment</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Labels</h2>
+    {% for label in task.labels %}<span class="badge badge-info">{{ label.name }}</span>{% endfor %}
+    {% if labels %}
+    <form method="post" action="{{ url_for('platform.task_label', task_id=task.id) }}" style="margin-top:12px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-row"><label for="label_id">Add label</label><select id="label_id" name="label_id">
+        {% for l in labels %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></div>
+      <button class="btn btn-secondary" type="submit">Add</button>
+    </form>
+    {% else %}<p class="muted">No labels have been created in this workspace yet.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

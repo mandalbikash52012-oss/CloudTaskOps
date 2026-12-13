@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block heading %}New workspace{% endblock %}
+{% block subheading %}Create an isolated environment for a team{% endblock %}
+{% block content %}
+<section class="card" style="max-width:560px">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="name">Workspace name</label><input id="name" name="name" required maxlength="120"></div>
+  <div class="form-row"><label for="slug">Slug (optional)</label><input id="slug" name="slug" maxlength="120" placeholder="lowercase-and-hyphens"></div>
+  <button class="btn btn-primary" type="submit">Create workspace</button>
+  <a class="btn btn-secondary" href="{{ url_for('platform.workspaces') }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

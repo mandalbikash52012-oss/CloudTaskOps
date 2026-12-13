@@ -1,0 +1,448 @@
+openapi: 3.0.3
+info:
+  title: CloudTaskOps Platform API
+  version: "1.0.0"
+  description: |
+    Authenticated REST API for the CloudTaskOps platform.
+
+    Most endpoints require `Authorization: Bearer <API token>`. The interactive
+    documentation (`/api/v1/docs`) and this document (`/api/v1/openapi.json`)
+    additionally require a platform administrator: either an authenticated
+    admin session or a valid API token belonging to an admin.
+
+    This document is served locally from the application; no CDN is used.
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:5001
+    description: Local development server
+security:
+  - bearerAuth: []
+tags:
+  - name: system
+  - name: workspaces
+  - name: projects
+  - name: tasks
+  - name: incidents
+  - name: services
+  - name: deployments
+  - name: notifications
+  - name: reports
+  - name: webhook
+  - name: documentation
+paths:
+  /api/v1/status:
+    get:
+      tags: [system]
+      summary: Service status (unauthenticated)
+      security: []
+      responses:
+        "200":
+          description: Status payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /api/v1/openapi.json:
+    get:
+      tags: [documentation]
+      summary: This OpenAPI document as JSON (platform admin only)
+      responses:
+        "200":
+          description: OpenAPI 3.0.3 document
+          content:
+            application/json:
+              schema:
+                type: object
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/docs:
+    get:
+      tags: [documentation]
+      summary: Locally hosted Swagger UI (platform admin only)
+      responses:
+        "200":
+          description: HTML page loading vendored Swagger UI assets
+          content:
+            text/html:
+              schema:
+                type: string
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/workspaces:
+    get:
+      tags: [workspaces]
+      summary: List workspaces for the current token owner
+      responses:
+        "200":
+          description: Workspace list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [workspaces]
+      summary: Create a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  maxLength: 120
+                slug:
+                  type: string
+                  maxLength: 120
+      responses:
+        "201":
+          description: Workspace created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/workspaces/{workspace_id}/projects:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [projects]
+      summary: List projects (paginated)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated project list
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [projects]
+      summary: Create a project (workspace member+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  maxLength: 160
+                description:
+                  type: string
+      responses:
+        "201":
+          description: Project created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/workspaces/{workspace_id}/tasks:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [tasks]
+      summary: List tasks (paginated, filterable)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [todo, in_progress, review, done]
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+      responses:
+        "200":
+          description: Paginated task list
+    post:
+      tags: [tasks]
+      summary: Create a task (workspace member+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreate"
+      responses:
+        "201":
+          description: Task created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/tasks/{task_id}:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [tasks]
+      summary: Get a task
+      responses:
+        "200":
+          description: Task detail
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [tasks]
+      summary: Update a task (workspace member+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                status:
+                  type: string
+                  enum: [todo, in_progress, review, done]
+                priority:
+                  type: string
+                  enum: [low, medium, high, critical]
+      responses:
+        "200":
+          description: Task updated
+    delete:
+      tags: [tasks]
+      summary: Delete a task (workspace admin+)
+      responses:
+        "200":
+          description: Task deleted
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/workspaces/{workspace_id}/incidents:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [incidents]
+      summary: List incidents (paginated)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated incident list
+    post:
+      tags: [incidents]
+      summary: Create an incident (workspace member+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentCreate"
+      responses:
+        "201":
+          description: Incident created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/incidents/{incident_id}:
+    parameters:
+      - name: incident_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      tags: [incidents]
+      summary: Update incident status (workspace member+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [open, investigating, mitigated, resolved]
+                resolution_notes:
+                  type: string
+      responses:
+        "200":
+          description: Incident updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/workspaces/{workspace_id}/services:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [services]
+      summary: List monitored services
+      responses:
+        "200":
+          description: Service list
+  /api/v1/services/{service_id}/checks:
+    parameters:
+      - name: service_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [services]
+      summary: List health check results (paginated)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated check results
+  /api/v1/workspaces/{workspace_id}/deployments:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [deployments]
+      summary: List deployment events (paginated)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated deployment events
+  /api/v1/notifications:
+    get:
+      tags: [notifications]
+      summary: List the current user's notifications (paginated)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated notifications
+  /api/v1/workspaces/{workspace_id}/reports:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [reports]
+      summary: Workspace task/incident summary and MTTR
+      responses:
+        "200":
+          description: Report payload
+  /api/v1/webhooks/github:
+    post:
+      tags: [webhook]
+      summary: GitHub delivery webhook (HMAC signed, unauthenticated)
+      security: []
+      parameters:
+        - name: X-GitHub-Delivery
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Hub-Signature-256
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "202":
+          description: Event recorded
+        "401":
+          description: Invalid signature
+        "503":
+          description: Webhook secret not configured
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: API token created in the user's settings page.
+  parameters:
+    WorkspaceId:
+      name: workspace_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body or parameters
+    Unauthorized:
+      description: Missing or invalid bearer token
+    Forbidden:
+      description: Authenticated but not permitted
+    NotFound:
+      description: Resource not found
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          description: Endpoint-specific payload
+        message:
+          type: string
+    TaskCreate:
+      type: object
+      required: [title, project_id]
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        project_id:
+          type: integer
+        description:
+          type: string
+        status:
+          type: string
+          enum: [todo, in_progress, review, done]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        assignee_id:
+          type: integer
+          nullable: true
+    IncidentCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [SEV1, SEV2, SEV3, SEV4]
+          default: SEV3
+        service_id:
+          type: integer
+          nullable: true
+        owner_id:
+          type: integer
+          nullable: true

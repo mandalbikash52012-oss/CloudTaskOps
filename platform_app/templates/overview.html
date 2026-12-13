@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="grid grid-4">
+  <div class="stat"><span>Total tasks</span><strong>{{ stats.tasks }}</strong><small>{{ stats.done }} completed</small></div>
+  <div class="stat"><span>Open incidents</span><strong>{{ stats.open_incidents }}</strong><small>across your workspaces</small></div>
+  <div class="stat"><span>Healthy services</span><strong>{{ stats.services_up }}/{{ stats.services_total }}</strong><small>last check result</small></div>
+  <div class="stat"><span>Failed jobs</span><strong>{{ stats.failed_jobs }}</strong><small>{{ stats.unread }} unread notifications</small></div>
+</section>
+
+<section class="grid grid-2">
+  <div class="card">
+    <h2>Incidents created (last 7 days)</h2>
+    {% if incident_series %}
+    <div class="chart">
+      {% for value in incident_series %}
+      <div class="chart-col"><div class="chart-bar warn" style="height:{{ (value / (incident_series|max or 1) * 100)|round|int }}%"></div><small>{{ value }}</small></div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty"><strong>No incidents yet</strong><p>Records appear here as you create incidents.</p></div>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Health-check results (last 7 days)</h2>
+    {% if check_series %}
+    <div class="chart">
+      {% for ok, total in check_series %}
+      <div class="chart-col"><div class="chart-bar" style="height:{{ (ok / (total or 1) * 100)|round|int }}%"></div><small>{{ ok }}/{{ total }}</small></div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty"><strong>No checks recorded</strong><p>Add a service and run a check to see real data.</p></div>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recent incidents</h2>
+  {% if recent_incidents %}
+  <table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Created</th></tr></thead><tbody>
+    {% for incident in recent_incidents %}
+    <tr><td><a href="{{ url_for('platform.incident_detail', incident_id=incident.id) }}">{{ incident.title }}</a></td>
+      <td><span class="badge badge-{{ incident.severity.lower() }}">{{ incident.severity }}</span></td>
+      <td>{{ incident.status }}</td><td class="muted">{{ incident.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  {% else %}<div class="empty"><strong>No incidents</strong><p>Create one from the Incidents page.</p></div>{% endif %}
+</section>
+{% endblock %}

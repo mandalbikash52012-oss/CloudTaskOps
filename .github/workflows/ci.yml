@@ -104,6 +104,68 @@ jobs:
           GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
           GITLEAKS_VERSION: "8.30.1"
 
+  platform:
+    name: Authenticated platform (Postgres + browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [lint-and-test, secrets]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: cloudtaskops_ci
+          POSTGRES_USER: cloudtaskops_ci
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://cloudtaskops_ci:ci-only-password@localhost:5432/cloudtaskops_ci
+      PLATFORM_SECRET_KEY: ci-only-platform-secret
+      LOG_LEVEL: ERROR
+
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0d869f684fd060408 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install platform dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-platform.txt
+
+      - name: Lint platform code
+        run: |
+          ruff check platform_app tests_platform tests_e2e serve_platform.py platform_cli.py worker.py wsgi_platform.py
+          ruff format --check platform_app tests_platform tests_e2e serve_platform.py platform_cli.py worker.py wsgi_platform.py
+
+      - name: Platform unit, API and database tests
+        run: |
+          python -m pytest tests_platform -q \
+            --cov=platform_app \
+            --cov-report=term-missing \
+            --cov-fail-under=60
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Browser end-to-end tests
+        run: python -m pytest tests_e2e -q
+
+      - name: Audit platform dependencies
+        run: python -m pip_audit -r requirements-platform.txt
+
   container:
     name: Build, smoke test, scan and describe container image
     runs-on: ubuntu-latest

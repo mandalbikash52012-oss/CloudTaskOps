@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block heading %}Audit Logs{% endblock %}
+{% block subheading %}Recorded actions in this workspace{% endblock %}
+{% block content %}
+<section class="card">
+{% if events %}<table><thead><tr><th>Time</th><th>Action</th><th>Target</th><th>IP</th></tr></thead><tbody>
+{% for e in events %}<tr><td class="muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ e.action }}</td>
+<td>{{ e.target or '—' }}</td><td class="muted">{{ e.ip_address or '—' }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>No audit entries</strong><p>Actions you perform will be recorded here.</p></div>{% endif %}
+</section>
+{% endblock %}

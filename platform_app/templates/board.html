@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block heading %}Kanban board{% endblock %}
+{% block subheading %}Move tasks between real status columns{% endblock %}
+{% block content %}
+<section class="board">
+{% for status, items in columns.items() %}
+  <div class="board-col">
+    <h3>{{ status|replace('_',' ')|capitalize }} <span class="muted">({{ items|length }})</span></h3>
+    {% for t in items %}
+    <div class="board-card">
+      <a href="{{ url_for('platform.task_detail', task_id=t.id) }}"><strong>{{ t.title }}</strong></a>
+      <p class="muted">{{ t.priority }} · {{ t.due_date or 'no due date' }}</p>
+      <form method="post" action="{{ url_for('platform.task_move', task_id=t.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <select name="status" onchange="this.form.submit()" aria-label="Move {{ t.title }}">
+          {% for s in ['todo','in_progress','review','done'] %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-sm btn-secondary" type="submit">Move</button></noscript>
+      </form>
+    </div>
+    {% else %}<p class="muted">No tasks</p>{% endfor %}
+  </div>
+{% endfor %}
+</section>
+{% endblock %}
