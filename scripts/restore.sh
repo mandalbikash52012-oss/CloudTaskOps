@@ -17,5 +17,9 @@ case "$answer" in
   y|Y) ;;
   *) echo "Cancelled."; exit 0 ;;
 esac
+# A --clean dump from the source cluster may reference the source role.
+BACKUP_ROLE="${BACKUP_ROLE:-cloudtaskops}"
+$COMPOSE exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -c \
+  "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='$BACKUP_ROLE') THEN CREATE ROLE $BACKUP_ROLE LOGIN; END IF; END \$\$;" >/dev/null
 $COMPOSE exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$INPUT"
 echo "Restore completed from: $INPUT"

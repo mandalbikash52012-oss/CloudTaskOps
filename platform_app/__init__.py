@@ -13,7 +13,7 @@ from .extensions import db, login_manager, migrate
 from .logging_config import configure_logging
 from .metrics import METRICS_PATH, get_metrics, init_metrics, metrics_response
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 
 def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:

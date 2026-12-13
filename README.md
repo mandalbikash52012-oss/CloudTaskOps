@@ -16,12 +16,14 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 ![Docker](https://img.shields.io/badge/Docker-multi--stage-blue)
 ![Prometheus](https://img.shields.io/badge/Prometheus-metrics-orange)
 
-> **Authenticated platform (in development):** a separate PostgreSQL-backed
-> application with users, workspaces, projects, tasks, incidents, service
-> monitoring, background jobs and a versioned REST API is being built on
-> branch `feature/enterprise-platform`. It is **not deployed** to the public
-> site. See [`docs/PLATFORM.md`](docs/PLATFORM.md) and
-> [`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md) for actual status.
+> **Authenticated platform v2.0.0:** a separate PostgreSQL-backed application
+> with users, workspaces, projects, kanban tasks, incidents, SSRF-safe service
+> monitoring, background jobs, OpenAPI/Swagger, Prometheus/Grafana/Loki, local
+> Mailpit email and a versioned REST API is verified on branch
+> `feature/enterprise-platform`. PR #2 is open, CI is green, and it is **not
+> merged or publicly deployed**. See [`RELEASE_NOTES_v2.0.0.md`](RELEASE_NOTES_v2.0.0.md),
+> [`docs/PLATFORM.md`](docs/PLATFORM.md) and
+> [`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md).
 
 **Verified locally on 2026-12-11:** 91 tests pass, 94.6% branch coverage,
 Ruff clean, dependency audit clean, container vulnerability scan with zero

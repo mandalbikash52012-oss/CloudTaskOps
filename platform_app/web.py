@@ -11,6 +11,7 @@ from typing import Any
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     g,
     make_response,
@@ -132,6 +133,8 @@ def _parse_date(field: str):
 # ---------------------------------------------------------------------------
 @web_bp.route("/register", methods=["GET", "POST"])
 def register():
+    if not current_app.config["REGISTRATION_ENABLED"]:
+        abort(403, description="Registration is disabled on this deployment.")
     if request.method == "GET":
         return render_template("auth.html", mode="register")
     email = (request.form.get("email") or "").strip().lower()
@@ -916,8 +919,6 @@ def job_retry(job_id: int):
 @login_required
 @platform_admin_required
 def automation_run():
-    from flask import current_app
-
     processed = process_once(current_app._get_current_object())
     flash(f"Processed {processed} queued jobs.", "success")
     return redirect(url_for("platform.overview"))

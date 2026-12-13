@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from tests_platform.conftest import csrf, login, register
 
 
@@ -46,6 +48,23 @@ def test_csrf_missing_is_rejected(client):
     response = client.post("/login", data={"email": "x@example.com", "password": "y"})
     assert response.status_code == 403
     assert b"CSRF" in response.data
+
+
+def test_registration_can_be_disabled(app, client):
+    app.config["REGISTRATION_ENABLED"] = False
+    assert client.get("/register").status_code == 403
+    response = client.post(
+        "/register",
+        data={
+            "csrf_token": re.search(
+                r'name="csrf_token" value="([^"]+)"', client.get("/login").data.decode()
+            ).group(1),
+            "name": "No",
+            "email": "no@example.com",
+            "password": "StrongPass123!",
+        },
+    )
+    assert response.status_code == 403
 
 
 def test_duplicate_registration_is_rejected(app, client):

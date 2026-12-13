@@ -40,13 +40,29 @@ with real Kubernetes, Prometheus/Grafana and free-tier cloud deployments.
   probes and PVC, and recovery after pod deletion; also verified a live
   read-only Render demo whose mutations return HTTP 403.
 
+## Version 2.0.0 — authenticated platform (feature branch, verified)
+
+- Built a multi-user Flask/SQLAlchemy platform with scrypt password hashing,
+  login rate limiting, session expiry, workspace-scoped RBAC, invitations and
+  audited CRUD; verified 58 platform tests including isolation and role tests.
+- Implemented incidents with severity, ownership, timeline, escalation and
+  MTTR from real records, plus SSRF-safe HTTP monitoring with DNS pinning,
+  consecutive-failure incident creation and automatic recovery; demonstrated
+  against the project's own public health endpoint.
+- Added PostgreSQL persistence with Alembic migrations, backup/restore scripts,
+  a Docker Compose app/worker/database stack and a Minikube deployment verified
+  through pod readiness, Service health and controlled pod recovery.
+- Integrated Prometheus metrics, structured JSON logs, Grafana dashboards,
+  Loki-ready output, local Mailpit email, OpenAPI/Swagger UI (admin-only) and
+  verified every module through Playwright browser tests on SQLite and PostgreSQL.
+
 ## Technical keywords
 
 Python 3.12+, Flask, Gunicorn, SQLite, SQL parameterisation, REST APIs, pytest,
 pytest-cov, Ruff, Docker, Docker Compose, GitHub Actions, gitleaks, pip-audit,
 Trivy, Syft/CycloneDX SBOM, Prometheus, PromQL, Grafana, Kubernetes, Minikube,
 kubectl kustomize, Terraform, AWS fundamentals, Render, CSP, CSRF, API keys,
-ProxyFix, structured JSON logging.
+ProxyFix, structured JSON logging, Flask-Login, Flask-SQLAlchemy, PostgreSQL, Alembic, Flask-Login RBAC, SQLAlchemy, Playwright, Locust, Mailpit, Loki, Swagger UI, OpenAPI 3.0.
 
 ## Links
 

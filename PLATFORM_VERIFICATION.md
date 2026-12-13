@@ -95,7 +95,29 @@ load-tested.
 - Any result reported by the parallel monitoring/email work after this report
   is appended in `docs/PLATFORM_MONITORING.md`.
 
-## 7. Git status
+## 7. v2.0.0 release verification (2026-12-13)
+
+| Item | Result |
+|------|--------|
+| PR #2 review | OPEN, not merged; 113 changed files; all 5 remote checks pass |
+| Security review | 29 auth/RBAC/isolation/SSRF tests pass; Gitleaks/pip-audit clean |
+| Registration kill-switch | added `REGISTRATION_ENABLED`; GET/POST `/register` → 403 when disabled; test added |
+| Complete local stack | Compose app/worker/Postgres healthy; `/platform/health` 200; browser opened at `/login` |
+| Module screenshots | 16 pages + 4 real-data pages, all HTTP 200; 20 PNGs in `docs/screenshots-platform/` |
+| Real monitoring | own Render `/health` 200/195 ms; 404 failures opened auto-incident #2; URL corrected → auto-resolved |
+| Persistence | app restart: health 200; users=2, incidents=2 preserved |
+| Backup/restore | 2,258-line dump restored into isolated DB: users=2, incidents=2 |
+| Staging plan | `render.staging.yaml` + `docs/STAGING_DEPLOYMENT.md`; $51/month recommended; nothing deployed/purchased |
+| Release notes | `RELEASE_NOTES_v2.0.0.md`; version bumped to 2.0.0 |
+| Docs | README, resume and interview guide updated with verified v2 achievements |
+| Trivy | platform image rebuilt with curl + PyYAML; exit 0, zero HIGH/CRITICAL |
+
+Real defects found and fixed in this pass: missing `curl` in the platform image
+broke container health checks; missing Grafana 12 panel `custom` config hid
+dashboard panels; invalid `setup-python` SHA failed CI; restore script needed a
+role bootstrap; public registration needed a kill-switch for staging.
+
+## 8. Git status
 
 All changes are local on `feature/enterprise-platform`. No commit, push, merge,
 release or cloud deployment was performed without approval.

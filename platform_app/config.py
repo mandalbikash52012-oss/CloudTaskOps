@@ -49,6 +49,7 @@ class PlatformConfig:
     WORKER_ENABLED: bool = False
     MAX_LOGIN_ATTEMPTS: int = 5
     LOGIN_LOCKOUT_MINUTES: int = 15
+    REGISTRATION_ENABLED: bool = True
     # Incident severity escalation threshold and data-retention window (days).
     ESCALATION_MINUTES: int = 60
     RETENTION_DAYS: int = 90
@@ -76,6 +77,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> PlatformConfig:
         ESCALATION_MINUTES=int(os.getenv("ESCALATION_MINUTES", "60")),
         RETENTION_DAYS=int(os.getenv("RETENTION_DAYS", "90")),
         RETENTION_ENABLED=_bool("RETENTION_ENABLED", True),
+        REGISTRATION_ENABLED=_bool("REGISTRATION_ENABLED", True),
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
     )
     return replace(config, **overrides) if overrides else config
