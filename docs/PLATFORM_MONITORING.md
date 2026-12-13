@@ -63,6 +63,8 @@ docker compose -f compose.platform-mailpit.yml down
 ```
 
 Mailpit is bound to `127.0.0.1:1025`/`8025` only. No real external email is sent.
+Current `axllent/mailpit:latest` serves its JSON API at `/api/v1/messages`
+(`/api/v2/messages` returns 404); v1 was used for verification.
 
 ## 4. Swagger UI (admin only)
 
@@ -101,7 +103,15 @@ Images are pinned and verified with `docker manifest inspect`:
 Prometheus scrapes `host.docker.internal:5001` and `:8001` at
 `/platform/metrics`. Grafana provisions a Prometheus + Loki datasource and the
 `CloudTaskOps Platform - HTTP, Errors & Jobs` dashboard. Grafana has **no**
-default admin password: `GF_SECURITY_ADMIN_PASSWORD` is required.
+default admin password: `GF_SECURITY_ADMIN_PASSWORD` is required (also supply
+it when running `docker compose ... down`, because interpolation is validated
+before the command runs). If the Grafana data volume was initialised with an
+older password, reset it with
+`docker exec <grafana-container> grafana-cli admin reset-admin-password <new>`.
+
+Verified screenshots: `docs/screenshots-platform/monitoring-grafana.png` and
+`monitoring-prometheus.png` (captured with the dashboard provisioned and all
+Prometheus targets `UP`).
 
 ## Dependency note
 
