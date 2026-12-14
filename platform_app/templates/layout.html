@@ -126,6 +126,9 @@
     </header>
 
     <main class="content">
+      {% if public_demo %}
+      <div class="alert alert-info" role="status"><strong>Public demonstration.</strong> All records shown are clearly labelled sample data. This site is read-only; install locally to change anything.</div>
+      {% endif %}
       <div class="breadcrumb"><a href="{{ url_for('platform.overview') }}">Home</a><span class="sep">/</span><span id="breadcrumb-current">{{ current_workspace.name if current_workspace else 'Platform' }}</span></div>
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}

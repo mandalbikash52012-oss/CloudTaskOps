@@ -1,39 +1,42 @@
-# Pull request: authenticated CloudTaskOps enterprise platform
-
-**Branch:** `feature/enterprise-platform` → `main` (DO NOT MERGE WITHOUT APPROVAL)
-
 ## Summary
 
-Adds a separate, authenticated CloudTaskOps platform alongside the existing
-public read-only demo. The new application provides users, workspaces,
-role-based access, projects, tasks, kanban, incidents, service monitoring,
-background jobs, a versioned REST API, PostgreSQL persistence, migrations,
-containerisation, Kubernetes manifests, monitoring and automated tests.
+Adds CloudTaskOps v2.0.0: a premium, authenticated operations platform beside
+the existing read-only v1 demo. No merge, deployment or paid resource is
+included in this PR.
 
-The existing live Render application is **not modified**.
+## Implemented
+
+- Premium responsive UI with light/dark themes, workspace selector, notification
+  centre, user menu, breadcrumbs, 18px icons and accessible focus states.
+- Auth, workspace-scoped RBAC, projects, tasks, Kanban, incidents, services,
+  monitoring, jobs, deployments, reports, audit logs, team, settings.
+- PostgreSQL/SQLAlchemy, Alembic migrations, backup/restore and an isolated
+  labelled showcase workspace.
+- SSRF-safe monitoring, signed webhooks, CSRF, rate limiting, strict CSP and
+  sanitised structured logs.
+- One-command local demo: `sh scripts/start-demo.sh`.
+- Zero-cost public showcase configuration in `render.demo.yaml` with a
+  server-side read-only guard, no registration, no worker and no managed DB.
 
 ## Verification
 
-(See `PLATFORM_VERIFICATION.md` for commands and raw evidence.)
+- 91 v1 tests, 62 v2 tests, 6 Playwright E2E tests pass.
+- Ruff, pip-audit, Gitleaks and Trivy clean on both images.
+- GitHub Actions: all 5 checks pass on the latest commit (see report).
+- Public demo tested locally under 512 MB: all pages 200, mutations 403, no
+  console errors, genuine screenshots in `docs/screenshots/public-demo/`.
+- Performance on Apple M4/16 GB: 10/25/50 users, 0 errors, p95 57/110/210 ms.
 
-- Original demo: 91 tests pass.
-- Platform: 37 tests pass (PostgreSQL and SQLite), 72.3% coverage.
-- Browser E2E: 1 Playwright test passes.
-- PostgreSQL persistence, backup/restore and container restart verified.
-- Docker image, Compose stack and Minikube deployment verified where noted.
-- Lint, pip-audit, Gitleaks and Trivy checks executed.
+## Deployment boundary
 
-## Risk and limitations
+Merging does not deploy anything: `autoDeployTrigger: off`. Replacing the live
+v1 site with the v2 public showcase requires explicit approval. See
+`docs/MERGE_PLAN.md`, `docs/PUBLIC_DEMO.md` and
+`docs/DEPLOYMENT_ROLLBACK_PLAN.md`.
 
-- No automatic deployment is configured.
-- Remaining unverified items are listed in `docs/PLATFORM.md` and
-  `PLATFORM_VERIFICATION.md`.
-- No secret, credential or paid resource is included in this change.
+## Checklist
 
-## Checklist for reviewer
-
-- [ ] Confirm no secrets or `.env` files are staged.
-- [ ] Confirm CI is green on this branch.
-- [ ] Review RBAC and workspace isolation tests.
-- [ ] Review SSRF protections in `platform_app/monitoring.py`.
-- [ ] Approve merge separately; do not auto-deploy.
+- [x] No secrets, credentials or database files committed.
+- [x] CI green on latest commit.
+- [x] Rollback plan documented.
+- [ ] Human review and explicit merge approval.

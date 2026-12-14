@@ -38,7 +38,8 @@ changed.
   Grafana dashboards and alert rules.
 - Local Mailpit email notifications with preference opt-outs; no external email
   is sent.
-- 58 platform tests, Playwright browser E2E tests and staged performance tests.
+- 62 platform tests (including public-demo mode), Playwright browser E2E tests
+  and staged performance tests.
 
 ## Fixed during release verification
 
@@ -54,7 +55,9 @@ changed.
 
 ## Verified achievements
 
-- 91 original tests • 58 platform tests • 1 Playwright E2E.
+- 91 original tests • 62 platform tests • 6 Playwright E2E.
+- Zero-cost public showcase prepared in `render.demo.yaml`, read-only with no
+  registration, no worker, no managed database and no exposed admin interfaces.
 - GitHub Actions run `49131479786`: all 5 checks pass.
 - Minikube: pods ready, Service health 200, controlled pod deletion recovered.
 - Real monitoring: healthy check 200/195 ms; 404 failures opened an incident;

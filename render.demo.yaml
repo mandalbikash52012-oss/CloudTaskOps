@@ -1,0 +1,40 @@
+# ZERO-COST public showcase for CloudTaskOps v2.0.0.
+# Proposed configuration only. DO NOT APPLY without explicit approval.
+#
+# This targets the EXISTING Render service named "cloudtaskops" so the public
+# URL https://cloudtaskops.onrender.com can be preserved. Applying it would
+# replace the read-only v1 demo with the read-only v2 showcase.
+#
+# Free instance: 0.1 CPU / 512 MB RAM. No PostgreSQL, worker, Redis, metrics,
+# Grafana, Prometheus, Loki or Mailpit services are declared.
+services:
+  - type: web
+    name: cloudtaskops
+    runtime: docker
+    plan: free
+    region: oregon
+    autoDeployTrigger: "off"
+    healthCheckPath: /platform/health
+    dockerfilePath: ./Dockerfile.platform
+    startCommand: >-
+      sh -c "python platform_cli.py seed-public-demo &&
+      exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4
+      --timeout 60 --access-logfile - --error-logfile - wsgi_demo:app"
+    envVars:
+      - key: PLATFORM_SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_DEMO
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:////app/instance/public-demo.db
+      - key: REGISTRATION_ENABLED
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: WORKER_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+
+# No databases:, no workers:, no disk:. The SQLite showcase file is ephemeral
+# and regenerated from clearly labelled sample data on each cold start.

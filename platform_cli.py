@@ -15,6 +15,7 @@ from platform_app import create_platform_app
 from platform_app.extensions import db
 from platform_app.jobs import process_once
 from platform_app.models import (
+    CheckResult,
     DeploymentEvent,
     Incident,
     Membership,
@@ -235,6 +236,140 @@ def seed_showcase() -> None:
     print("Switch to it from the workspace selector in the top navigation.")
 
 
+def seed_public_demo() -> None:
+    """Create clearly labelled sample data for the zero-cost public showcase.
+
+    Safe to run repeatedly; never modifies an existing workspace. Check
+    results use measurements actually captured during local verification and
+    are labelled as such. No login credentials are published.
+    """
+    email = app.config["PUBLIC_DEMO_EMAIL"]
+    with app.app_context():
+        db.create_all()
+        if Workspace.query.filter_by(slug="public-demo").first() is not None:
+            print("Public demo workspace already exists; existing data was not changed.")
+            return
+
+        viewer = User.query.filter_by(email=email).first()
+        if viewer is None:
+            viewer = User(
+                email=email,
+                name="Public Demo",
+                password_hash=hash_password(secrets.token_urlsafe(32)),
+                role="viewer",
+            )
+            db.session.add(viewer)
+            db.session.commit()
+
+        workspace = Workspace(
+            name="Public Demo — Sample Data", slug="public-demo", owner_id=viewer.id
+        )
+        db.session.add(workspace)
+        db.session.commit()
+        db.session.add(Membership(workspace_id=workspace.id, user_id=viewer.id, role="viewer"))
+
+        projects = []
+        for name in [
+            "Release readiness",
+            "Observability rollout",
+            "Incident response drill",
+        ]:
+            project = Project(
+                workspace_id=workspace.id,
+                name=name,
+                description="Clearly labelled sample project for the public showcase.",
+                status="active",
+                created_by=viewer.id,
+            )
+            db.session.add(project)
+            projects.append(project)
+        db.session.commit()
+
+        for index, (title, status, priority) in enumerate(
+            [
+                ("Verify production health endpoint", "done", "high"),
+                ("Prepare rollback checklist", "in_progress", "medium"),
+                ("Add request latency panel", "todo", "high"),
+                ("Document alert thresholds", "review", "medium"),
+                ("Run incident drill", "todo", "critical"),
+                ("Write post-incident review template", "done", "low"),
+            ]
+        ):
+            db.session.add(
+                Task(
+                    workspace_id=workspace.id,
+                    project_id=projects[index % len(projects)].id,
+                    title=title,
+                    description="Sample task — no real customer data.",
+                    status=status,
+                    priority=priority,
+                    due_date=date.today() + timedelta(days=3 + index),
+                    created_by=viewer.id,
+                )
+            )
+
+        for title, severity, status in [
+            ("Sample: checkout latency alert", "SEV2", "mitigated"),
+            ("Sample: failed deployment notification", "SEV3", "resolved"),
+        ]:
+            db.session.add(
+                Incident(
+                    workspace_id=workspace.id,
+                    title=title,
+                    description="Clearly labelled sample incident for demonstration.",
+                    severity=severity,
+                    status=status,
+                    owner_id=viewer.id,
+                    created_by=viewer.id,
+                    resolved_at=utcnow() if status == "resolved" else None,
+                    resolution_notes="Sample incident — no real customer impact.",
+                )
+            )
+
+        service = Service(
+            workspace_id=workspace.id,
+            name="Captured demo check — public health endpoint",
+            url="https://cloudtaskops.onrender.com/health",
+            interval_seconds=60,
+            enabled=False,
+        )
+        db.session.add(service)
+        db.session.commit()
+
+        # Real response times measured locally on 2026-12-14 against the
+        # project's own public health endpoint. Not simulated uptime data.
+        for milliseconds in (187, 210, 222, 283, 307):
+            db.session.add(
+                CheckResult(
+                    service_id=service.id,
+                    checked_at=utcnow(),
+                    ok=True,
+                    status_code=200,
+                    response_ms=milliseconds,
+                    error=None,
+                )
+            )
+        service.last_ok = True
+        service.last_status_code = 200
+        service.last_response_ms = 307
+
+        for index, conclusion in enumerate(("success", "failure")):
+            db.session.add(
+                DeploymentEvent(
+                    workspace_id=workspace.id,
+                    delivery_id=f"public-demo-{index + 1}",
+                    event="workflow_run",
+                    repository="mandalbikash52012-oss/CloudTaskOps",
+                    branch="main",
+                    commit_sha=f"demo{index + 1:04d}",
+                    workflow="CI",
+                    conclusion=conclusion,
+                )
+            )
+        db.session.commit()
+    print("Created read-only public demo workspace with clearly labelled sample data.")
+
+
 def process_jobs() -> None:
     count = process_once(app)
     print(f"Processed {count} job(s).")
@@ -244,13 +379,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="CloudTaskOps platform utilities")
     parser.add_argument(
         "command",
-        choices=["init-db", "seed-demo", "seed-showcase", "process-jobs"],
+        choices=[
+            "init-db",
+            "seed-demo",
+            "seed-showcase",
+            "seed-public-demo",
+            "process-jobs",
+        ],
     )
     args = parser.parse_args()
     commands = {
         "init-db": init_db,
         "seed-demo": seed_demo,
         "seed-showcase": seed_showcase,
+        "seed-public-demo": seed_public_demo,
         "process-jobs": process_jobs,
     }
     commands[args.command]()

@@ -281,6 +281,24 @@ connection." Then name the trade-off you understand: "SQLite keeps the demo
 simple; PostgreSQL would be the next step. One Gunicorn worker keeps the
 in-process metrics correct; scaling out needs multiprocess metrics."
 
+## Public demo topology
+
+```mermaid
+flowchart LR
+  Visitor --> Render[Render free web service]
+  Render --> Gunicorn[1 worker / 4 threads]
+  Gunicorn --> Guard[PUBLIC_DEMO guard: block mutations]
+  Guard --> Viewer[Auto viewer session]
+  Viewer --> Pages[Read-only dashboard and modules]
+  Pages --> SQLite[(Ephemeral SQLite sample data)]
+  Guard -. blocked .-> Admin[/admin, API docs, webhooks/]
+```
+
+The public demo uses the same Flask application with `PUBLIC_DEMO=true`, a
+separate ephemeral SQLite file and clearly labelled sample data. It declares no
+PostgreSQL, worker, Redis, Prometheus, Grafana, Loki or Mailpit service. See
+`docs/PUBLIC_DEMO.md` for the exact proposed configuration and safety controls.
+
 ## Related documents
 
 - [ADR-001: SQLite now, PostgreSQL later](adr/ADR-001-sqlite-vs-postgresql.md)

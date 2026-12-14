@@ -84,6 +84,7 @@ def _csrf_guard() -> None:
 def _template_context() -> dict[str, Any]:
     return {
         "csrf_token": get_csrf_token(),
+        "public_demo": bool(current_app.config.get("PUBLIC_DEMO", False)),
         "current_workspace": _active_workspace(),
         "unread_count": (
             Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
@@ -1091,7 +1092,8 @@ def reports(workspace_id: int):
 @web_bp.get("/workspaces/<int:workspace_id>/audit")
 @login_required
 def audit_log(workspace_id: int):
-    workspace = require_workspace(workspace_id, "admin")
+    minimum_role = "viewer" if current_app.config.get("PUBLIC_DEMO", False) else "admin"
+    workspace = require_workspace(workspace_id, minimum_role)
     events = (
         AuditLog.query.filter_by(workspace_id=workspace_id)
         .order_by(AuditLog.created_at.desc())

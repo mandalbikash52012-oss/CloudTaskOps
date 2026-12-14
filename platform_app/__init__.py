@@ -6,6 +6,7 @@ import time
 from typing import Any
 
 from flask import Flask, g, jsonify, render_template, request
+from flask_login import current_user, login_user
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -49,6 +50,50 @@ def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:
 
     app.register_blueprint(web_bp)
     app.register_blueprint(api_bp)
+
+    @app.before_request
+    def _public_demo_guard():
+        """Make the public showcase strictly read-only and self-contained."""
+        if not app.config["PUBLIC_DEMO"]:
+            return None
+        blocked_endpoints = {
+            "platform.admin",
+            "platform.register",
+            "platform.automation_run",
+            "platform_api.api_docs",
+            "platform_api.github_webhook",
+            "platform_api.openapi_json",
+        }
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            return jsonify(
+                {
+                    "success": False,
+                    "error": {
+                        "code": "read_only",
+                        "message": (
+                            "Public demonstration is read-only. "
+                            "Local installation is required for changes."
+                        ),
+                    },
+                }
+            ), 403
+        if request.endpoint in blocked_endpoints:
+            return jsonify(
+                {
+                    "success": False,
+                    "error": {"code": "forbidden", "message": "Not available in public demo mode."},
+                }
+            ), 403
+        # Give anonymous visitors a viewer session automatically so the
+        # dashboard is readable without registration.
+        if not current_user.is_authenticated and request.endpoint not in {
+            "platform.static",
+            "platform.login",
+        }:
+            demo_user = User.query.filter_by(email=config.PUBLIC_DEMO_EMAIL).first()
+            if demo_user is not None:
+                login_user(demo_user)
+        return None
 
     @app.errorhandler(HTTPException)
     def handle_http(exc: HTTPException):

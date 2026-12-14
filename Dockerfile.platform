@@ -25,7 +25,7 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appgroup platform_app ./platform_app
 COPY --chown=appuser:appgroup docs/platform-openapi.yaml ./docs/platform-openapi.yaml
-COPY --chown=appuser:appgroup serve_platform.py platform_cli.py worker.py wsgi_platform.py ./
+COPY --chown=appuser:appgroup serve_platform.py platform_cli.py worker.py wsgi_platform.py wsgi_demo.py ./
 RUN mkdir -p /app/instance && chown -R appuser:appgroup /app
 USER appuser
 EXPOSE 8000

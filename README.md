@@ -43,6 +43,13 @@ See [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) for the five-minute walkthrough,
 [`docs/ZERO_COST_LAUNCH.md`](docs/ZERO_COST_LAUNCH.md) for the deployment
 recommendation.
 
+A **zero-cost public v2 showcase** is prepared in [`render.demo.yaml`](render.demo.yaml)
+and [`docs/PUBLIC_DEMO.md`](docs/PUBLIC_DEMO.md). It is read-only, has no
+registration, no managed database, no worker and no exposed admin interfaces.
+It was tested locally under a 512 MB limit but has **not** been deployed; the
+live website still serves v1. Screenshots: [`docs/screenshots/public-demo/`](docs/screenshots/public-demo/).
+Safe merge instructions: [`docs/MERGE_PLAN.md`](docs/MERGE_PLAN.md).
+
 ## Quick start
 
 ```bash
@@ -91,6 +98,7 @@ flowchart LR
   V2 --> W[Web modules and OpenAPI API]
   W --> SVC[Services, jobs, monitoring checks]
   SVC --> PG[(PostgreSQL)]
+  V2 -. public demo .-> PD[SQLite sample data, read-only guard]
   W --> M[Prometheus metrics + JSON logs]
   M --> PR[Prometheus / Loki]
   PR --> GR[Grafana]

@@ -191,6 +191,20 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
 - All 5 checks pass, including the new platform image build/smoke/Trivy step.
 - No public v2 deployment, paid resource or database volume deletion was performed.
 
+### Zero-cost public showcase (proposed, not deployed)
+
+| Check | Evidence | Result |
+|-------|----------|--------|
+| Config | `render.demo.yaml`, `wsgi_demo.py`, `seed-public-demo` | prepared |
+| Local free-tier simulation | 512 MB / 0.5 CPU container, ~82 MB RSS | PASS |
+| Health | `/platform/health` 200 | PASS |
+| All 14 public modules | 15 URLs returned 200 via Playwright | PASS |
+| Read-only guard | POST/PUT/PATCH/DELETE 403 with `read_only` JSON | PASS |
+| Registration/admin/docs/webhook | 403 | PASS |
+| Responsive | desktop/tablet/mobile screenshots, no console errors | PASS |
+| Screenshots | `docs/screenshots/public-demo/` | PASS |
+| Public deployment | not applied; existing v1 site untouched | BLOCKED pending approval |
+
 ## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were
