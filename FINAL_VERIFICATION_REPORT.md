@@ -183,6 +183,14 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
 | Performance (M4/16 GB) | 10/25/50 users, 0 failures, 20/45/71 req/s, p95 57/110/210 ms | PASS |
 | Screenshots | 14 new v2 PNGs under `docs/screenshots/` | PASS |
 
+### Final commit and CI
+
+- Commit: `8d034f6` on `feature/enterprise-platform`
+- PR: <https://github.com/mandalbikash52012-oss/CloudTaskOps/pull/2> — OPEN, not merged
+- CI run: <https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/runs/49213325359> — `success`
+- All 5 checks pass, including the new platform image build/smoke/Trivy step.
+- No public v2 deployment, paid resource or database volume deletion was performed.
+
 ## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were
