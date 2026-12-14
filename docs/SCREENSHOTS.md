@@ -20,5 +20,9 @@ application with Playwright/Chromium. No mockups or generated images are used.
 | `v2-grafana-dashboard.png` | Provisioned Grafana dashboard with 5 panels |
 | `v2-grafana-prometheus-targets.png` | Prometheus targets page |
 
-Older `dashboard-*.png` images in the same directory belong to the v1 public
-demo. Screenshots contain no credentials, tokens or private logs.
+`live-v1-before-v2.png` captures the existing public website before the
+proposed v2 deployment. Screenshots in `docs/screenshots/public-demo/` come from
+the locally tested read-only v2 configuration, not from the live URL because
+the Render change was not performed without dashboard access. Older
+`dashboard-*.png` images belong to the earlier v1 demo. No screenshot contains
+credentials, tokens or private logs.

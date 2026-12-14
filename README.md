@@ -10,6 +10,8 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 [Documentation](docs/ARCHITECTURE.md)
 
 [![CI](https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/workflows/ci.yml/badge.svg)](https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v2.0.0-blue)](https://github.com/mandalbikash52012-oss/CloudTaskOps/releases/tag/v2.0.0)
+[![Live demo](https://img.shields.io/badge/live-read--only%20v1-orange)](https://cloudtaskops.onrender.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.1-blue)
@@ -48,7 +50,7 @@ and [`docs/PUBLIC_DEMO.md`](docs/PUBLIC_DEMO.md). It is read-only, has no
 registration, no managed database, no worker and no exposed admin interfaces.
 It was tested locally under a 512 MB limit but has **not** been deployed; the
 live website still serves v1. Screenshots: [`docs/screenshots/public-demo/`](docs/screenshots/public-demo/).
-Safe merge instructions: [`docs/MERGE_PLAN.md`](docs/MERGE_PLAN.md).
+Safe merge instructions: [`docs/MERGE_PLAN.md`](docs/MERGE_PLAN.md). The merge is complete; the Render change requires dashboard access — exact steps in [`docs/RENDER_MANUAL_STEPS.md`](docs/RENDER_MANUAL_STEPS.md), with the pre-change backup in [`docs/DEPLOYMENT_BACKUP.md`](docs/DEPLOYMENT_BACKUP.md).
 
 ## Quick start
 

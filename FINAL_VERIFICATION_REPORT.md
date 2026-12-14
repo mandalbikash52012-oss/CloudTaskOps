@@ -205,6 +205,20 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
 | Screenshots | `docs/screenshots/public-demo/` | PASS |
 | Public deployment | not applied; existing v1 site untouched | BLOCKED pending approval |
 
+### GitHub merge and release (2026-12-14)
+
+| Item | Result |
+|------|--------|
+| PR #2 mergeability | `MERGEABLE`, `CLEAN`, no conflicts |
+| All PR checks on final commit `99127f6` | pass; CI run `49217860605` success |
+| Merge commit on `main` | `299685ae61d73910d008d57c0c8c1d3b8279b8fa` |
+| Post-merge CI on `main` | run `49218742966`, conclusion `success`, all 5 jobs pass |
+| GitHub release | <https://github.com/mandalbikash52012-oss/CloudTaskOps/releases/tag/v2.0.0>, published, not draft |
+| Live v1 evidence preserved | `/health` 200, write probe 403, screenshot `docs/screenshots/live-v1-before-v2.png` |
+| Render deployment | **BLOCKED**: no Render CLI/API credential in this environment; exact dashboard steps in `docs/RENDER_MANUAL_STEPS.md` |
+| Local enterprise application | still healthy at `http://127.0.0.1:8001`, version 2.0.0 |
+| Local database volume | `cloudtaskops_platform-db-data` preserved |
+
 ## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were
