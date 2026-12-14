@@ -89,6 +89,7 @@ def test_full_user_journey(page, server):
     assert "task.created" in page.content()
 
     # Logout then verify unauthorised access is prevented.
+    page.locator('details.user-menu summary[aria-label="User menu"]').click()
     page.get_by_role("button", name="Sign out").click()
     page.wait_for_url("**/login")
     page.goto(f"{server}/workspaces/{workspace_id}/tasks")

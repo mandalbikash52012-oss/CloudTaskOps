@@ -1128,9 +1128,9 @@ what you actually saw. These observations become interview evidence.
 
 - Flow: browser → Gunicorn (1 worker, 4 threads) → Flask factory → middleware →
   web/API/system routes → TaskService → TaskRepository → SQLite.
-- Tests: 91 original + 58 platform tests, 1 Playwright E2E. CI: five jobs,
-  lint matrix, secrets, Postgres platform job, container build/scan. Run
-  `49131479786` passed on `8ec0e48`.
+- Tests: 91 original + 58 platform tests, 6 Playwright E2E. CI: five jobs,
+  lint matrix, secrets, Postgres platform job, container build/scan. Latest
+  verified run is linked from the final verification report.
 - Security: ProxyFix + Secure/`HttpOnly`/`SameSite=Lax` cookies, CSRF on forms,
   JSON-only API + optional key with `compare_digest`, demo-mode 403, strict
   CSP, same-origin redirects, non-root container.
@@ -1145,3 +1145,26 @@ what you actually saw. These observations become interview evidence.
 - Honesty: self-directed portfolio project; AI assisted with drafting; only
   `linux/arm64` was built; Terraform was validated, never applied; no paid
   resources, no merge to main, no public v2 deployment.
+
+---
+
+## M. Five-minute v2 demonstration
+
+Use `docs/DEMO_GUIDE.md`. In short: start with `sh scripts/start-demo.sh`, sign
+in with the local-only credentials, switch to the labelled showcase workspace,
+show real metric cards and date filter, create/assign/move a task, show an
+incident timeline, run a service check, show a webhook deployment record, export
+the CSV, toggle dark mode and show mobile navigation.
+
+## N. Explaining AI-assisted work honestly
+
+Say: "This is a personal engineering project, not employment. I used AI as a
+learning assistant to draft and explain code, but I ran every command, wrote
+and fixed the tests, rebuilt containers after real failures and recorded only
+observed results. For example, I found and fixed a worker healthcheck that
+inherited an HTTP probe, a CSP issue that blocked inline chart styles, and a
+Prometheus label bug that made app latency appear as zero."
+
+Do not claim employment, customers, certifications or production traffic. Be
+ready to open `FINAL_VERIFICATION_REPORT.md` and show the exact commands and
+results.

@@ -252,6 +252,53 @@ jobs:
           upload-release-assets: false
           dependency-snapshot: false
 
+      - name: 14. Build authenticated platform image (local only)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile.platform
+          load: true
+          tags: cloudtaskops-platform:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 15. Platform container smoke test
+        run: |
+          docker run -d --name cloudtaskops-platform-ci -p 8001:8000 \
+            -e PLATFORM_SECRET_KEY=ci-only-platform-secret \
+            -e DATABASE_URL=sqlite:////tmp/platform-ci.db \
+            -e REGISTRATION_ENABLED=false \
+            cloudtaskops-platform:ci
+          ready=false
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8001/platform/health > /dev/null; then
+              echo "Platform health endpoint responded successfully."
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != "true" ]; then
+            docker logs cloudtaskops-platform-ci
+            docker rm -f cloudtaskops-platform-ci
+            exit 1
+          fi
+          curl -fsS -o /dev/null -w 'login=%{http_code}\n' http://127.0.0.1:8001/login
+          curl -sS -o /dev/null -w 'register=%{http_code}\n' http://127.0.0.1:8001/register
+          curl -fsS http://127.0.0.1:8001/platform/metrics | head -5
+          echo "Container user: $(docker exec cloudtaskops-platform-ci whoami)"
+          docker rm -f cloudtaskops-platform-ci
+
+      - name: 16. Scan platform image with Trivy
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          image-ref: cloudtaskops-platform:ci
+          format: json
+          output: trivy-platform.json
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
       # actions/upload-artifact v7.0.2
       - name: Upload container security reports
         if: always()
@@ -260,6 +307,7 @@ jobs:
           name: reports-container
           path: |
             trivy-results.json
+            trivy-platform.json
             cloudtaskops.cdx.json
           if-no-files-found: warn
           retention-days: 7

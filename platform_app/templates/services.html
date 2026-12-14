@@ -11,7 +11,7 @@
 <td>{% if s.last_ok is none %}<span class="badge badge-info">Not checked</span>
 {% elif s.last_ok %}<span class="badge badge-ok">Healthy</span>
 {% else %}<span class="badge badge-danger">Failing ({{ s.consecutive_failures }})</span>{% endif %}</td>
-<td><form method="post" action="{{ url_for('platform.service_toggle', service_id=s.id) }}">
+<td><form method="post" action="{{ url_for('platform.service_toggle', service_id=s.id) }}" class="confirm-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <button class="btn btn-sm btn-secondary" type="submit">{{ 'Disable' if s.enabled else 'Enable' }}</button></form></td></tr>
 {% endfor %}</tbody></table>

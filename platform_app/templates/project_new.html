@@ -2,7 +2,7 @@
 {% block heading %}New project{% endblock %}
 {% block subheading %}In {{ workspace.name }}{% endblock %}
 {% block content %}
-<section class="card" style="max-width:560px">
+<section class="card" class="mw-560">
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <div class="form-row"><label for="name">Project name</label><input id="name" name="name" required maxlength="160"></div>

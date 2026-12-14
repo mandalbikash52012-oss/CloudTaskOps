@@ -94,7 +94,7 @@
     </div>
   </div>
 
-  <form class="filters" method="get" action="{{ url_for('web.dashboard') }}" role="search">
+  <form class="filters" method="get" action="{{ url_for('web.tasks_view') if active_nav == 'tasks' else url_for('web.dashboard') }}" role="search">
     <label class="field search-field">
       <span class="sr-only">Search tasks</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -129,7 +129,7 @@
       </select>
     </label>
     <button class="btn btn-secondary" type="submit">Apply</button>
-    <a class="btn btn-ghost" href="{{ url_for('web.dashboard') }}">Clear</a>
+    <a class="btn btn-ghost" href="{{ url_for('web.tasks_view') if active_nav == 'tasks' else url_for('web.dashboard') }}">Clear</a>
   </form>
 
   {% if tasks %}
@@ -217,7 +217,7 @@
 {% if not read_only %}
 <!-- Create / edit dialog -->
 <dialog class="modal" id="task-dialog" aria-labelledby="dialog-title">
-  <form method="post" id="task-form" action="{{ url_for('web.create_task') }}">
+  <form method="post" id="task-form" action="{{ url_for('web.create_task') }}" data-create-url="{{ url_for('web.create_task') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="modal-head">
       <h2 id="dialog-title">Create a task</h2>

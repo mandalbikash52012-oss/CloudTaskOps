@@ -1,45 +1,126 @@
 {% extends "layout.html" %}
+{% block title %}Overview · CloudTaskOps{% endblock %}
+{% block heading %}Operations overview{% endblock %}
+{% block subheading %}Live data from your workspace database and monitoring engine{% endblock %}
+
 {% block content %}
-<section class="grid grid-4">
-  <div class="stat"><span>Total tasks</span><strong>{{ stats.tasks }}</strong><small>{{ stats.done }} completed</small></div>
-  <div class="stat"><span>Open incidents</span><strong>{{ stats.open_incidents }}</strong><small>across your workspaces</small></div>
-  <div class="stat"><span>Healthy services</span><strong>{{ stats.services_up }}/{{ stats.services_total }}</strong><small>last check result</small></div>
-  <div class="stat"><span>Failed jobs</span><strong>{{ stats.failed_jobs }}</strong><small>{{ stats.unread }} unread notifications</small></div>
+<h1 class="sr-only">Operations overview</h1>
+<div class="toolbar">
+  <form method="get" class="filters" class="mr-0" aria-label="Dashboard date range">
+    <label class="filter-range">Date range
+      <select name="days" data-auto-submit>
+        <option value="7"{% if day_count == 7 %} selected{% endif %}>Last 7 days</option>
+        <option value="30"{% if day_count == 30 %} selected{% endif %}>Last 30 days</option>
+        <option value="90"{% if day_count == 90 %} selected{% endif %}>Last 90 days</option>
+      </select>
+    </label>
+  </form>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('platform.project_new', workspace_id=current_workspace.id) if current_workspace else url_for('platform.workspaces') }}">New project</a>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('platform.incident_new', workspace_id=current_workspace.id) if current_workspace else url_for('platform.workspaces') }}">New incident</a>
+</div>
+
+<section class="grid grid-4" aria-label="Key metrics">
+  <div class="stat"><div class="stat-label"><svg><use href="#i-projects"/></svg>Active projects</div><strong>{{ stats.active_projects }}</strong><small>{{ project_progress|length }} total projects</small></div>
+  <div class="stat accent-info"><div class="stat-label"><svg><use href="#i-tasks"/></svg>Open tasks</div><strong>{{ stats.open_tasks }}</strong><small>{{ stats.completion if stats.completion is not none else '—' }}% completion</small></div>
+  <div class="stat accent-danger"><div class="stat-label"><svg><use href="#i-incidents"/></svg>Open incidents</div><strong>{{ stats.open_incidents }}</strong><small>MTTR {{ stats.mttr if stats.mttr is not none else '—' }} min</small></div>
+  <div class="stat accent-ok"><div class="stat-label"><svg><use href="#i-services"/></svg>Healthy services</div><strong>{{ stats.healthy_services }}/{{ stats.services_total }}</strong><small>{{ stats.availability if stats.availability is not none else '—' }}% check availability</small></div>
+</section>
+
+<section class="grid grid-4" class="mt-18">
+  <div class="stat accent-warn"><div class="stat-label"><svg><use href="#i-automation"/></svg>Failed jobs</div><strong>{{ stats.failed_jobs }}</strong><small>{{ job_status_counts.get('queued',0) }} queued · {{ job_status_counts.get('done',0) }} done</small></div>
+  <div class="stat accent-info"><div class="stat-label"><svg><use href="#i-deploy"/></svg>Deployments</div><strong>{{ stats.deployments }}</strong><small>recorded webhook events</small></div>
+  <div class="stat"><div class="stat-label"><svg><use href="#i-monitor"/></svg>App requests</div><strong>{{ stats.app_requests }}</strong><small>{{ stats.app_errors }} errors · this process</small></div>
+  <div class="stat"><div class="stat-label"><svg><use href="#i-monitor"/></svg>App latency</div><strong>{{ stats.app_avg_ms if stats.app_avg_ms is not none else '—' }}<span class="fs-80"> ms</span></strong><small>mean, measured in this process</small></div>
+</section>
+
+{% if not has_data %}
+<section class="card"><div class="empty"><strong>Nothing to display yet</strong><p>Create a project, task or incident to populate this dashboard. All figures here come from stored records.</p></div></section>
+{% else %}
+
+<section class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Service health</h2><p>Latest check result for each monitored endpoint.</p></div><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.services', workspace_id=current_workspace.id) if current_workspace else '#' }}">Manage</a></div>
+    {% if services %}<div class="table-wrap"><table><thead><tr><th>Service</th><th>Status</th><th>HTTP</th><th>Latency</th></tr></thead><tbody>
+      {% for s in services %}<tr><td><a href="{{ url_for('platform.service_detail', service_id=s.id) }}">{{ s.name }}</a></td>
+      <td>{% if s.last_ok is none %}<span class="badge badge-secondary">Not checked</span>{% elif s.last_ok %}<span class="badge badge-ok">Healthy</span>{% else %}<span class="badge badge-danger">Failing {{ s.consecutive_failures }}</span>{% endif %}</td>
+      <td>{{ s.last_status_code or '—' }}</td><td>{{ s.last_response_ms or '—' }} ms</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty"><strong>No services configured</strong></div>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>Availability &amp; measured latency</h2><p>Successful checks and response time from real probes.</p></div></div>
+    {% if has_checks %}
+    <div class="chart">{% for ok, total in check_series %}
+      <div class="chart-col" title="{{ days[loop.index0] }}: {{ ok }}/{{ total }} OK, {{ latency_series[loop.index0] }} ms"><span class="chart-value">{{ ok }}</span><div class="chart-bar ok" data-height="{{ (ok / (total or 1) * 100)|round|int }}%"></div><small>{{ days[loop.index0][5:] }}</small></div>
+    {% endfor %}</div>
+    <div class="chart-legend"><span><span class="legend-dot" class="legend-dot dot-emerald"></span>Successful checks</span><span>Measured latency: {{ latency_series[-1] if latency_series else 0 }} ms on latest day</span></div>
+    {% else %}<div class="empty"><strong>No health checks recorded</strong><p>Configure a service and run a check to see genuine availability data.</p></div>{% endif %}
+  </div>
 </section>
 
 <section class="grid grid-2">
   <div class="card">
-    <h2>Incidents created (last 7 days)</h2>
-    {% if incident_series %}
-    <div class="chart">
-      {% for value in incident_series %}
-      <div class="chart-col"><div class="chart-bar warn" style="height:{{ (value / (incident_series|max or 1) * 100)|round|int }}%"></div><small>{{ value }}</small></div>
-      {% endfor %}
+    <div class="card-head"><div><h2>Incident severity distribution</h2><p>Incidents created in the selected period.</p></div></div>
+    {% if severity_counts %}
+    {% set sev_total = severity_counts.values()|sum %}
+    {% set s1 = (severity_counts.get('SEV1',0) / sev_total * 100)|round|int %}
+    {% set s2 = (severity_counts.get('SEV2',0) / sev_total * 100)|round|int %}
+    {% set s3 = (severity_counts.get('SEV3',0) / sev_total * 100)|round|int %}
+    <div class="donut" data-gradient="conic-gradient(var(--danger) 0 {{ s1 }}%, var(--amber) {{ s1 }}% {{ s1+s2 }}%, var(--sky) {{ s1+s2 }}% {{ s1+s2+s3 }}%, var(--emerald) {{ s1+s2+s3 }}% 100%)">
+      <div class="donut-inner"><div>{{ sev_total }}<small>incidents</small></div></div>
     </div>
-    {% else %}<div class="empty"><strong>No incidents yet</strong><p>Records appear here as you create incidents.</p></div>{% endif %}
+    <div class="chart-legend"><span><span class="legend-dot dot-danger"></span>SEV1 {{ severity_counts.get('SEV1',0) }}</span><span><span class="legend-dot dot-amber"></span>SEV2 {{ severity_counts.get('SEV2',0) }}</span><span><span class="legend-dot dot-sky"></span>SEV3 {{ severity_counts.get('SEV3',0) }}</span><span><span class="legend-dot dot-emerald"></span>SEV4 {{ severity_counts.get('SEV4',0) }}</span></div>
+    {% else %}<div class="empty"><strong>No incidents in this period</strong></div>{% endif %}
   </div>
+
   <div class="card">
-    <h2>Health-check results (last 7 days)</h2>
-    {% if check_series %}
-    <div class="chart">
-      {% for ok, total in check_series %}
-      <div class="chart-col"><div class="chart-bar" style="height:{{ (ok / (total or 1) * 100)|round|int }}%"></div><small>{{ ok }}/{{ total }}</small></div>
-      {% endfor %}
-    </div>
-    {% else %}<div class="empty"><strong>No checks recorded</strong><p>Add a service and run a check to see real data.</p></div>{% endif %}
+    <div class="card-head"><div><h2>Task completion</h2><p>Derived from stored task statuses.</p></div></div>
+    {% if task_status_counts %}
+    <div class="chart">{% for status, count in task_status_counts.items() %}
+      <div class="chart-col" title="{{ status }}: {{ count }}"><span class="chart-value">{{ count }}</span><div class="chart-bar" data-height="{{ (count / (task_status_counts.values()|max) * 100)|round|int }}%"></div><small>{{ status|replace('_',' ') }}</small></div>
+    {% endfor %}</div>
+    {% else %}<div class="empty"><strong>No tasks yet</strong></div>{% endif %}
+    <div class="mt-18"><div class="progress-row"><strong>Overall completion</strong><strong>{{ stats.completion if stats.completion is not none else 0 }}%</strong></div><div class="progress"><div data-width="{{ stats.completion if stats.completion is not none else 0 }}%"></div></div></div>
+  </div>
+</section>
+
+<section class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Project progress</h2><p>Completed tasks divided by total tasks per project.</p></div></div>
+    {% if project_progress %}{% for project, total, pct in project_progress %}
+    <div class="progress-row"><strong><a href="{{ url_for('platform.project_detail', project_id=project.id) }}">{{ project.name }}</a></strong><strong>{{ pct }}% · {{ total }} tasks</strong></div>
+    <div class="progress"><div data-width="{{ pct }}%"></div></div>
+    {% endfor %}{% else %}<div class="empty"><strong>No projects</strong></div>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>Incidents created</h2><p>Counts per day for the selected range.</p></div></div>
+    {% if incident_series|sum > 0 %}
+    <div class="chart">{% for value in incident_series %}<div class="chart-col" title="{{ days[loop.index0] }}: {{ value }}"><span class="chart-value">{{ value }}</span><div class="chart-bar warn" data-height="{{ (value / (incident_series|max or 1) * 100)|round|int }}%"></div><small>{{ days[loop.index0][5:] }}</small></div>{% endfor %}</div>
+    {% else %}<div class="empty"><strong>No incidents in this period</strong></div>{% endif %}
+  </div>
+</section>
+
+<section class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Recent deployments</h2><p>Signed GitHub webhook events recorded by the platform.</p></div></div>
+    {% if recent_deployments %}<div class="table-wrap"><table><thead><tr><th>Repository</th><th>Conclusion</th><th>Received</th></tr></thead><tbody>
+      {% for d in recent_deployments %}<tr><td>{{ d.repository or '—' }}<br><small class="muted">{{ d.branch or '' }}</small></td><td><span class="badge badge-{{ 'ok' if d.conclusion == 'success' else ('danger' if d.conclusion == 'failure' else 'secondary') }}">{{ d.conclusion or 'pending' }}</span></td><td class="muted">{{ d.received_at.strftime('%m-%d %H:%M') }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty"><strong>No deployment events</strong><p>Configure a signed webhook to record real deployment activity.</p></div>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>Automation &amp; recent activity</h2><p>Background job outcomes and audited actions.</p></div><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.automation', workspace_id=current_workspace.id) if current_workspace else '#' }}">Automation</a></div>
+    <p class="muted" class="fs-80">Jobs: {{ job_status_counts.get('queued',0) }} queued · {{ job_status_counts.get('running',0) }} running · {{ job_status_counts.get('done',0) }} done · {{ job_status_counts.get('failed',0) }} failed</p>
+    <ul class="timeline">{% for event in audit_events %}<li><strong>{{ event.action }}</strong> <span class="muted">{{ event.target }}</span><br><small class="muted">{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</small></li>{% else %}<li>No activity recorded yet.</li>{% endfor %}</ul>
   </div>
 </section>
 
 <section class="card">
-  <h2>Recent incidents</h2>
-  {% if recent_incidents %}
-  <table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Created</th></tr></thead><tbody>
-    {% for incident in recent_incidents %}
-    <tr><td><a href="{{ url_for('platform.incident_detail', incident_id=incident.id) }}">{{ incident.title }}</a></td>
-      <td><span class="badge badge-{{ incident.severity.lower() }}">{{ incident.severity }}</span></td>
-      <td>{{ incident.status }}</td><td class="muted">{{ incident.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
-    {% endfor %}
-  </tbody></table>
-  {% else %}<div class="empty"><strong>No incidents</strong><p>Create one from the Incidents page.</p></div>{% endif %}
+  <div class="card-head"><div><h2>Recent incidents</h2><p>Open and resolved incidents from stored records.</p></div><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.incidents', workspace_id=current_workspace.id) if current_workspace else '#' }}">All incidents</a></div>
+  {% if recent_incidents %}<div class="table-wrap"><table><thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Created</th></tr></thead><tbody>
+    {% for i in recent_incidents %}<tr><td><a href="{{ url_for('platform.incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td><td><span class="badge badge-{{ i.severity.lower() }}">{{ i.severity }}</span></td><td>{{ i.status }}</td><td class="muted">{{ i.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty"><strong>No incidents</strong></div>{% endif %}
 </section>
+{% endif %}
 {% endblock %}

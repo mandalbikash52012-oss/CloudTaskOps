@@ -7,6 +7,7 @@ from typing import Any
 
 from flask import Flask, g, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import load_config, to_flask_config
 from .extensions import db, login_manager, migrate
@@ -23,6 +24,9 @@ def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:
     app.config.update(to_flask_config(config))
     app.config["SQLALCHEMY_DATABASE_URI"] = config.DATABASE_URL
     app.config["PROPAGATE_EXCEPTIONS"] = False
+    # Trust the single reverse proxy in front of Render/ingress so HTTPS and
+    # client IP detection work correctly for secure cookies and audit logs.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 
     configure_logging(app)
     init_metrics(app)

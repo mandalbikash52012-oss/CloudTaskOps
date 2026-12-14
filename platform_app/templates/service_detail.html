@@ -13,9 +13,9 @@
   </div>
   {% if checks %}
   <div class="chart">
-    {% for c in checks %}<div class="chart-col"><div class="chart-bar {{ '' if c.ok else 'warn' }}" style="height:{{ [100 - (c.response_ms or 0) / 20, 5]|max }}%"></div><small>{{ c.status_code or 'ERR' }}</small></div>{% endfor %}
+    {% for c in checks %}<div class="chart-col"><div class="chart-bar {{ '' if c.ok else 'warn' }}" data-height="{{ [100 - (c.response_ms or 0) / 20, 5]|max }}%"></div><small>{{ c.status_code or 'ERR' }}</small></div>{% endfor %}
   </div>
-  <table style="margin-top:16px"><thead><tr><th>Checked</th><th>OK</th><th>Status</th><th>Response</th><th>Error</th></tr></thead><tbody>
+  <table class="mt-16"><thead><tr><th>Checked</th><th>OK</th><th>Status</th><th>Response</th><th>Error</th></tr></thead><tbody>
   {% for c in checks[::-1] %}<tr><td>{{ c.checked_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ 'Yes' if c.ok else 'No' }}</td>
   <td>{{ c.status_code or '—' }}</td><td>{{ c.response_ms or '—' }} ms</td><td class="muted">{{ c.error or '' }}</td></tr>{% endfor %}
   </tbody></table>

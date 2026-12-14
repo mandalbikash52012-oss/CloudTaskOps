@@ -12,10 +12,12 @@
       <p class="muted">{{ t.priority }} · {{ t.due_date or 'no due date' }}</p>
       <form method="post" action="{{ url_for('platform.task_move', task_id=t.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <select name="status" onchange="this.form.submit()" aria-label="Move {{ t.title }}">
-          {% for s in ['todo','in_progress','review','done'] %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}
-        </select>
-        <noscript><button class="btn btn-sm btn-secondary" type="submit">Move</button></noscript>
+        <div class="toolbar mr-0">
+          <select name="status" data-auto-submit aria-label="Move {{ t.title }}">
+            {% for s in ['todo','in_progress','review','done'] %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-secondary" type="submit">Move</button>
+        </div>
       </form>
     </div>
     {% else %}<p class="muted">No tasks</p>{% endfor %}

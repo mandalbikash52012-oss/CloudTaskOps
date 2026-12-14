@@ -26,8 +26,10 @@ from .models import (
     Job,
     Membership,
     Notification,
+    NotificationPreference,
     Service,
     Task,
+    User,
     Workspace,
     utcnow,
 )
@@ -71,7 +73,12 @@ def enqueue(
 
 def notify_users(workspace_id: int, title: str, message: str, kind: str = "info") -> None:
     members = Membership.query.filter_by(workspace_id=workspace_id).all()
+    opted_out = {
+        pref.user_id for pref in NotificationPreference.query.filter_by(in_app=False).all()
+    }
     for member in members:
+        if member.user_id in opted_out:
+            continue
         db.session.add(
             Notification(
                 user_id=member.user_id,
@@ -179,14 +186,29 @@ def _task_reminder(payload: dict[str, Any]) -> None:
 @handler("deployment_failed")
 def _deployment_failed(payload: dict[str, Any]) -> None:
     workspace_id = payload.get("workspace_id")
-    if workspace_id:
-        notify_users(
-            int(workspace_id),
-            "Deployment failure",
-            payload.get("message", "A deployment failed."),
-            "deployment",
-        )
-        db.session.commit()
+    if not workspace_id:
+        return
+    workspace_id = int(workspace_id)
+    message = payload.get("message", "A deployment failed.")
+    notify_users(workspace_id, "Deployment failure", message, "deployment")
+    # Email workspace owners/admins when they opted into deployment emails.
+    roles = {"owner", "admin"}
+    memberships = Membership.query.filter_by(workspace_id=workspace_id).all()
+    for membership in memberships:
+        if membership.role not in roles:
+            continue
+        pref = db.session.get(NotificationPreference, membership.user_id)
+        if pref is None or not pref.email_deployment:
+            continue
+        user = db.session.get(User, membership.user_id)
+        if user:
+            send_pref_email(
+                membership.user_id,
+                "email_deployment",
+                "Deployment failure",
+                message,
+            )
+    db.session.commit()
 
 
 @handler("incident_escalation")

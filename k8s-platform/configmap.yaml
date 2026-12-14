@@ -8,3 +8,4 @@ data:
   WORKER_ENABLED: "false"
   WORKER_POLL_SECONDS: "10"
   PORT: "8000"
+  SESSION_COOKIE_SECURE: "true"

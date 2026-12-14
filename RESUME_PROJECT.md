@@ -44,7 +44,8 @@ with real Kubernetes, Prometheus/Grafana and free-tier cloud deployments.
 
 - Built a multi-user Flask/SQLAlchemy platform with scrypt password hashing,
   login rate limiting, session expiry, workspace-scoped RBAC, invitations and
-  audited CRUD; verified 58 platform tests including isolation and role tests.
+  audited CRUD; verified 58 platform tests and 6 Playwright browser workflows
+  covering registration, isolation, permissions and CRUD.
 - Implemented incidents with severity, ownership, timeline, escalation and
   MTTR from real records, plus SSRF-safe HTTP monitoring with DNS pinning,
   consecutive-failure incident creation and automatic recovery; demonstrated
@@ -53,8 +54,9 @@ with real Kubernetes, Prometheus/Grafana and free-tier cloud deployments.
   a Docker Compose app/worker/database stack and a Minikube deployment verified
   through pod readiness, Service health and controlled pod recovery.
 - Integrated Prometheus metrics, structured JSON logs, Grafana dashboards,
-  Loki-ready output, local Mailpit email, OpenAPI/Swagger UI (admin-only) and
-  verified every module through Playwright browser tests on SQLite and PostgreSQL.
+  Loki retention, local Mailpit email and OpenAPI/Swagger UI; measured real
+  service checks (HTTP 200, 187–307 ms) and staged load at 10/25/50 concurrent
+  users with zero errors and p95 57/110/210 ms on an Apple M4.
 
 ## Technical keywords
 
@@ -113,11 +115,13 @@ readiness probes and Prometheus metrics. Around it I added a layered service and
 repository architecture with parameterised SQL, a multi-stage non-root Docker
 image, and a GitHub Actions pipeline that runs a Python 3.12/3.13 test and lint
 matrix, a secret scan, and a container build, smoke test and vulnerability scan.
-I verified 91 automated tests with 94.6% branch coverage, scanned dependencies
-and the image, generated an SBOM, validated Terraform and Prometheus
-configuration, deployed the image to a local minikube cluster and recovered it
-after a controlled pod deletion, and verified a live read-only demo on Render
-whose write requests are rejected with HTTP 403.
+I then built a separate authenticated v2 platform with Flask-Login,
+PostgreSQL, workspace-scoped RBAC, projects, Kanban tasks, incidents, SSRF-safe
+service monitoring, background jobs and a versioned REST API. I verified 91 v1
+tests, 58 v2 tests and 6 Playwright browser workflows, staged load at 10/25/50
+users with zero errors, real service checks against my own public health
+endpoint, backup/restore, Minikube pod recovery, and a live read-only v1 demo
+on Render whose write requests are rejected with HTTP 403.
 
 The project taught me how application code, testing, containers, CI/CD,
 observability and deployment fit together, and how to read logs and fix real

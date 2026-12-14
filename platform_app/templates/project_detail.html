@@ -4,8 +4,8 @@
 {% block content %}
 <section class="card">
   <h2>Progress: {{ progress }}%</h2>
-  <div class="progress" style="height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden">
-    <div style="height:100%;width:{{ progress }}%;background:var(--primary)"></div>
+  <div class="progress progress-lg">
+    <div class="progress-bar-fill" data-width="{{ progress }}%"></div>
   </div>
 </section>
 <section class="card">

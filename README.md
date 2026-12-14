@@ -25,12 +25,23 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 > [`docs/PLATFORM.md`](docs/PLATFORM.md) and
 > [`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md).
 
-**Verified locally on 2026-12-11:** 91 tests pass, 94.6% branch coverage,
-Ruff clean, dependency audit clean, container vulnerability scan with zero
-HIGH/CRITICAL findings, secret scan clean. See the
-[final verification report](FINAL_VERIFICATION_REPORT.md).
+**Verified locally:** 91 v1 tests, 58 v2 tests, 6 Playwright E2E tests; Ruff,
+pip-audit, Gitleaks and Trivy clean. Staged local load: 10/25/50 users, 0
+errors. See the [final verification report](FINAL_VERIFICATION_REPORT.md).
 
-![CloudTaskOps dashboard, light theme](docs/screenshots/dashboard-light.png)
+![CloudTaskOps v2 overview, light theme](docs/screenshots/v2-overview-light.png)
+
+### Run the v2 demo
+
+```bash
+sh scripts/start-demo.sh          # opens http://127.0.0.1:8001
+sh scripts/stop-demo.sh
+```
+
+See [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) for the five-minute walkthrough,
+[`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md) for genuine images and
+[`docs/ZERO_COST_LAUNCH.md`](docs/ZERO_COST_LAUNCH.md) for the deployment
+recommendation.
 
 ## Quick start
 
@@ -72,17 +83,18 @@ Full details: [API reference](docs/API.md) ·
 
 ```mermaid
 flowchart LR
-    U[Browser / API client] --> P[Render reverse proxy or local port]
-    P --> G[Gunicorn WSGI]
-    G --> F[Flask application factory]
-    F --> M[Middleware: demo mode, API key, CSRF, headers, metrics]
-    M --> W[Web routes] & A[REST API] & S[Health / ready / metrics]
-    W & A --> SV[TaskService validation]
-    SV --> R[TaskRepository parameterised SQL]
-    R --> DB[(SQLite file)]
-    S --> PR[Prometheus]
-    PR --> GR[Grafana]
-    CI[GitHub Actions] -. validates .-> G
+  U[Browser / API client] --> P[Local port 8001 or Render]
+  P --> G[Gunicorn: 1 worker, 4 threads]
+  G --> F{Application}
+  F --> V1[v1 demo: Flask + SQLite + read-only guard]
+  F --> V2[v2 platform: Flask-Login + SQLAlchemy]
+  V2 --> W[Web modules and OpenAPI API]
+  W --> SVC[Services, jobs, monitoring checks]
+  SVC --> PG[(PostgreSQL)]
+  W --> M[Prometheus metrics + JSON logs]
+  M --> PR[Prometheus / Loki]
+  PR --> GR[Grafana]
+  CI[GitHub Actions] -. validates .-> G
 ```
 
 The request lifecycle, data model and decision records are in

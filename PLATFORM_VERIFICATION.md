@@ -57,7 +57,7 @@
 | `docker compose -f docker-compose.platform.yml config -q` | Valid | PASS |
 | `docker build -f Dockerfile.platform` | Succeeded on `linux/aarch64` | PASS |
 | `docker compose up -d` | postgres healthy, app healthy, worker running | PASS |
-| `GET /platform/health` (host 8001) | `{"database":"ok","status":"healthy","version":"0.1.0"}` | PASS |
+| `GET /platform/health` (host 8001) | `{"database":"ok","status":"healthy","version":"2.0.0"}` | PASS |
 | `docker compose restart app` | health 200, users=1 before and after | PASS |
 | Minikube start (docker driver) | Kubernetes v1.37.0 started | PASS |
 | `kubectl apply -k k8s-platform` + secret | all resources created | PASS |

@@ -2,7 +2,7 @@
 {% block heading %}Add service{% endblock %}
 {% block subheading %}Only public, authorised endpoints are accepted{% endblock %}
 {% block content %}
-<section class="card" style="max-width:620px">
+<section class="card" class="mw-620">
   <div class="alert">Private, loopback and reserved addresses are rejected to prevent SSRF. Redirects are disabled and timeouts are capped.</div>
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

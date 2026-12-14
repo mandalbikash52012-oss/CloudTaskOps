@@ -2,7 +2,7 @@
 {% block heading %}New incident{% endblock %}
 {% block subheading %}Record a disruption in {{ workspace.name }}{% endblock %}
 {% block content %}
-<section class="card" style="max-width:680px">
+<section class="card" class="mw-680">
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <div class="form-row"><label for="title">Title</label><input id="title" name="title" required maxlength="200"></div>

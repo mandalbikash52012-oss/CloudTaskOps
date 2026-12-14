@@ -85,6 +85,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Public deployment protected by read-only mode; all mutation routes verified
   to return 403 while local development retains full CRUD.
 
+## [2.0.0] — Proposed on feature/enterprise-platform
+
+### Added
+- Premium responsive SaaS UI with dark mode, workspace selector, notification
+  centre, user menu, breadcrumbs and 18px consistent icons.
+- Database-derived overview with service health, availability, latency,
+  severity distribution, task/project progress, deployments, activity and jobs.
+- Separate labelled showcase workspace with sample projects, tasks, incidents,
+  services and deployment events.
+- One-command `scripts/start-demo.sh` / `scripts/stop-demo.sh` with secure local
+  credentials, readiness waits and non-destructive seeding.
+- Expanded Playwright workflow tests and Loki retention configuration.
+
+### Fixed
+- v1 create dialog reused edit state and filter form targeted wrong view.
+- v2 task edit cleared assignee, webhook events were unassigned, CSP blocked
+  inline handlers/styles, recent lists unordered, version strings mismatched.
+- Cross-tenant FK validation, session fixation, missing ProxyFix, fake
+  notification preferences, password change without re-auth.
+- Worker healthcheck and PostgreSQL readiness/retry defects.
+- Prometheus label summation that displayed zero requests/latency.
+- Docker image did not include the OpenAPI file required by Swagger UI.
+
 ## Planned (not implemented)
 - PostgreSQL persistence, user authentication and per-user task ownership.
 - Rate limiting and audit logging.

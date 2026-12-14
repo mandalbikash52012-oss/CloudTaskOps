@@ -4,12 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}CloudTaskOps Platform{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('platform.static', filename='css/platform.css') }}">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" class="hide-svg" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></symbol>
+  <symbol id="i-workspaces" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></symbol>
+  <symbol id="i-projects" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v12H3z"/><path d="M3 7V5h7l2 2"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-incidents" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></symbol>
+  <symbol id="i-services" viewBox="0 0 24 24"><path d="M5 12h14M5 12a7 7 0 0 1 14 0M5 12a7 7 0 0 0 14 0"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-deploy" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></symbol>
+  <symbol id="i-automation" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-reports" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-audit" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M18 20a6 6 0 0 0-3-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-3v-.1A1.7 1.7 0 0 0 10 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4v-3h.1A1.7 1.7 0 0 0 5.6 10a1.7 1.7 0 0 0-.3-1.9l-.1-.1 2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h3v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21v3h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+
 <div class="shell">
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
     <div class="brand">
       <span class="brand-mark">CT</span>
       <span><strong>CloudTaskOps</strong><small>OPERATIONS PLATFORM</small></span>
@@ -17,24 +38,24 @@
     {% set wid = current_workspace.id if current_workspace else None %}
     <nav aria-label="Main navigation">
       <p class="nav-label">Workspace</p>
-      <a href="{{ url_for('platform.overview') }}" class="nav-link{% if request.endpoint == 'platform.overview' %} active{% endif %}">Overview</a>
-      <a href="{{ url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.workspaces','platform.workspace_new','platform.workspace_detail'] %} active{% endif %}">Workspaces</a>
-      <a href="{{ url_for('platform.projects', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.projects','platform.project_new','platform.project_detail'] %} active{% endif %}">Projects</a>
-      <a href="{{ url_for('platform.tasks', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.tasks','platform.task_new','platform.task_detail','platform.board'] %} active{% endif %}">Tasks</a>
-      <a href="{{ url_for('platform.incidents', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.incidents','platform.incident_new','platform.incident_detail'] %} active{% endif %}">Incidents</a>
-      <a href="{{ url_for('platform.services', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.services','platform.service_new','platform.service_detail'] %} active{% endif %}">Services</a>
-      <a href="{{ url_for('platform.deployments', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.deployments' %} active{% endif %}">Deployments</a>
+      <a href="{{ url_for('platform.overview') }}" class="nav-link{% if request.endpoint == 'platform.overview' %} active{% endif %}"><svg><use href="#i-overview"/></svg>Overview</a>
+      <a href="{{ url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.workspaces','platform.workspace_new','platform.workspace_detail'] %} active{% endif %}"><svg><use href="#i-workspaces"/></svg>Workspaces</a>
+      <a href="{{ url_for('platform.projects', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.projects','platform.project_new','platform.project_detail'] %} active{% endif %}"><svg><use href="#i-projects"/></svg>Projects</a>
+      <a href="{{ url_for('platform.tasks', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.tasks','platform.task_new','platform.task_detail','platform.board'] %} active{% endif %}"><svg><use href="#i-tasks"/></svg>Tasks</a>
+      <a href="{{ url_for('platform.incidents', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.incidents','platform.incident_new','platform.incident_detail'] %} active{% endif %}"><svg><use href="#i-incidents"/></svg>Incidents</a>
+      <a href="{{ url_for('platform.services', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint in ['platform.services','platform.service_new','platform.service_detail'] %} active{% endif %}"><svg><use href="#i-services"/></svg>Services</a>
+      <a href="{{ url_for('platform.deployments', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.deployments' %} active{% endif %}"><svg><use href="#i-deploy"/></svg>Deployments</a>
       <p class="nav-label">Operations</p>
-      <a href="{{ url_for('platform.monitoring', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.monitoring' %} active{% endif %}">Monitoring</a>
-      <a href="{{ url_for('platform.automation', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.automation' %} active{% endif %}">Automation</a>
-      <a href="{{ url_for('platform.reports', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.reports' %} active{% endif %}">Reports</a>
-      <a href="{{ url_for('platform.audit_log', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.audit_log' %} active{% endif %}">Audit Logs</a>
-      <a href="{{ url_for('platform.team', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.team' %} active{% endif %}">Team Members</a>
+      <a href="{{ url_for('platform.monitoring', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.monitoring' %} active{% endif %}"><svg><use href="#i-monitor"/></svg>Monitoring</a>
+      <a href="{{ url_for('platform.automation', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.automation' %} active{% endif %}"><svg><use href="#i-automation"/></svg>Automation</a>
+      <a href="{{ url_for('platform.reports', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.reports' %} active{% endif %}"><svg><use href="#i-reports"/></svg>Reports</a>
+      <a href="{{ url_for('platform.audit_log', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.audit_log' %} active{% endif %}"><svg><use href="#i-audit"/></svg>Audit Logs</a>
+      <a href="{{ url_for('platform.team', workspace_id=wid) if wid else url_for('platform.workspaces') }}" class="nav-link{% if request.endpoint == 'platform.team' %} active{% endif %}"><svg><use href="#i-team"/></svg>Team Members</a>
       <p class="nav-label">Account</p>
-      <a href="{{ url_for('platform.notifications') }}" class="nav-link{% if request.endpoint == 'platform.notifications' %} active{% endif %}">Notifications</a>
-      <a href="{{ url_for('platform.settings') }}" class="nav-link{% if request.endpoint == 'platform.settings' %} active{% endif %}">Settings</a>
+      <a href="{{ url_for('platform.notifications') }}" class="nav-link{% if request.endpoint == 'platform.notifications' %} active{% endif %}"><svg><use href="#i-bell"/></svg>Notifications</a>
+      <a href="{{ url_for('platform.settings') }}" class="nav-link{% if request.endpoint == 'platform.settings' %} active{% endif %}"><svg><use href="#i-settings"/></svg>Settings</a>
       {% if current_user.is_authenticated and current_user.role == 'admin' %}
-      <a href="{{ url_for('platform.admin') }}" class="nav-link{% if request.endpoint == 'platform.admin' %} active{% endif %}">Administration</a>
+      <a href="{{ url_for('platform.admin') }}" class="nav-link{% if request.endpoint == 'platform.admin' %} active{% endif %}"><svg><use href="#i-team"/></svg>Platform inventory</a>
       {% endif %}
     </nav>
     <div class="sidebar-foot">
@@ -44,32 +65,68 @@
         <small>{{ current_workspace.name if current_workspace else 'No workspace' }}</small>
       </span>
     </div>
-    {% if current_user.is_authenticated %}
-    <form method="post" action="{{ url_for('platform.logout') }}" style="margin-top:10px">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <button class="btn btn-secondary btn-sm" type="submit">Sign out</button>
-    </form>
-    {% endif %}
   </aside>
 
   <div class="main">
     <header class="topbar">
-      <button class="icon-btn" id="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <button class="icon-btn" id="menu-toggle" aria-label="Toggle navigation"><svg><use href="#i-menu"/></svg></button>
       <div class="topbar-title">
         <strong>{% block heading %}Overview{% endblock %}</strong>
         <span>{% block subheading %}Cloud operations at a glance{% endblock %}</span>
       </div>
+      {% if current_user.is_authenticated %}
+      <form class="global-search" method="get" action="{{ url_for('platform.tasks', workspace_id=wid) if wid else url_for('platform.workspaces') }}">
+        <label class="sr-only" for="global-search">Search tasks</label>
+        <input id="global-search" name="q" type="search" placeholder="Search tasks..." aria-label="Search tasks">
+      </form>
+      {% if all_workspaces %}
+      <div>
+        <label class="sr-only" for="workspace-switch">Switch workspace</label>
+        <select class="topbar-select" id="workspace-switch" data-switch-base="/workspaces/" aria-label="Switch workspace">
+          {% for ws in all_workspaces %}
+          <option value="{{ ws.id }}" title="{{ ws.name }}"{% if current_workspace and ws.id == current_workspace.id %} selected{% endif %}>{{ ws.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      {% endif %}
       <div class="topbar-actions">
         {% if current_user.is_authenticated %}
-        <a class="icon-btn" href="{{ url_for('platform.notifications') }}" aria-label="Notifications">
-          &#128276;{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}
-        </a>
+        <details class="user-menu" aria-label="Notifications">
+          <summary class="icon-btn" aria-label="Notification centre"><svg><use href="#i-bell"/></svg>{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</summary>
+          <div class="menu-panel">
+            <strong class="fs-80">Recent notifications</strong>
+            <div class="menu-sep"></div>
+            {% for n in recent_notifications %}
+            <a href="{{ url_for('platform.notifications') }}">{{ n.title }} <small class="muted">· {{ n.created_at.strftime('%m-%d %H:%M') }}</small></a>
+            {% else %}<small class="muted">No notifications yet.</small>{% endfor %}
+            <div class="menu-sep"></div>
+            <a href="{{ url_for('platform.notifications') }}">View all notifications</a>
+          </div>
+        </details>
         {% endif %}
-        <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme">&#9789;</button>
+        <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme"><svg><use href="#i-moon"/></svg></button>
+        {% if current_user.is_authenticated %}
+        <details class="user-menu" aria-label="User menu">
+          <summary aria-label="User menu">{{ current_user.name[:1] | upper }}</summary>
+          <div class="menu-panel">
+            <strong>{{ current_user.name }}</strong><br><small class="muted">{{ current_user.email }}</small>
+            <div class="menu-sep"></div>
+            <a href="{{ url_for('platform.settings') }}">Settings</a>
+            {% if current_user.role == 'admin' %}<a href="{{ url_for('platform.admin') }}">Platform inventory</a>{% endif %}
+            <div class="menu-sep"></div>
+            <form method="post" action="{{ url_for('platform.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+        {% endif %}
       </div>
     </header>
 
     <main class="content">
+      <div class="breadcrumb"><a href="{{ url_for('platform.overview') }}">Home</a><span class="sep">/</span><span id="breadcrumb-current">{{ current_workspace.name if current_workspace else 'Platform' }}</span></div>
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
           <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
@@ -77,7 +134,7 @@
       {% endwith %}
       {% block content %}{% endblock %}
     </main>
-    <footer class="footer">CloudTaskOps Platform &middot; Bikash Mandal &middot; Built for learning and demonstration</footer>
+    <footer class="footer">CloudTaskOps Platform v2.0.0 &middot; Bikash Mandal &middot; Local / staging demonstration</footer>
   </div>
 </div>
 <script src="{{ url_for('platform.static', filename='js/platform.js') }}" defer></script>

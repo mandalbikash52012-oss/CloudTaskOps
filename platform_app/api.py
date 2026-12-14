@@ -11,7 +11,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
-from flask import Blueprint, abort, g, jsonify, render_template, request
+from flask import Blueprint, abort, current_app, g, jsonify, render_template, request
 
 from .extensions import db
 from .jobs import enqueue
@@ -174,7 +174,9 @@ def api_docs():
 
 @api_bp.get("/status")
 def status():
-    return _ok({"service": "cloudtaskops-platform", "version": "0.1.0", "status": "ok"})
+    from . import __version__
+
+    return _ok({"service": "cloudtaskops-platform", "version": __version__, "status": "ok"})
 
 
 @api_bp.get("/workspaces")
@@ -276,6 +278,12 @@ def create_task(workspace_id: int):
     project = db.session.get(Project, project_id) if project_id else None
     if not title or len(title) > 200 or project is None or project.workspace_id != workspace_id:
         abort(400)
+    assignee = body.get("assignee_id")
+    if (
+        assignee
+        and not Membership.query.filter_by(workspace_id=workspace_id, user_id=assignee).first()
+    ):
+        abort(400, description="Assignee must be a member of this workspace.")
     task = Task(
         workspace_id=workspace_id,
         project_id=project.id,
@@ -283,7 +291,7 @@ def create_task(workspace_id: int):
         description=str(body.get("description", ""))[:4000],
         status=body.get("status", "todo"),
         priority=body.get("priority", "medium"),
-        assignee_id=body.get("assignee_id"),
+        assignee_id=assignee,
         created_by=g.api_user.id,
     )
     if task.status not in {"todo", "in_progress", "review", "done"} or task.priority not in {
@@ -384,13 +392,22 @@ def create_incident(workspace_id: int):
     severity = body.get("severity", "SEV3")
     if not title or severity not in {"SEV1", "SEV2", "SEV3", "SEV4"}:
         abort(400)
+    service_id = body.get("service_id")
+    owner_id = body.get("owner_id")
+    if service_id and not Service.query.filter_by(id=service_id, workspace_id=workspace_id).first():
+        abort(400, description="Service must belong to this workspace.")
+    if (
+        owner_id
+        and not Membership.query.filter_by(workspace_id=workspace_id, user_id=owner_id).first()
+    ):
+        abort(400, description="Owner must be a member of this workspace.")
     incident = Incident(
         workspace_id=workspace_id,
         title=title,
         description=str(body.get("description", ""))[:4000],
         severity=severity,
-        service_id=body.get("service_id"),
-        owner_id=body.get("owner_id"),
+        service_id=service_id,
+        owner_id=owner_id,
         created_by=g.api_user.id,
     )
     db.session.add(incident)
@@ -547,7 +564,6 @@ def reports(workspace_id: int):
 @api_bp.post("/webhooks/github")
 def github_webhook():
     secret = None
-    from flask import current_app
 
     secret = current_app.config.get("GITHUB_WEBHOOK_SECRET")
     if not secret:
@@ -585,8 +601,15 @@ def github_webhook():
     repo = (payload.get("repository") or {}).get("full_name", "")
     workflow_run = payload.get("workflow_run") or {}
     deployment = payload.get("deployment") or {}
+    configured_workspace_id = current_app.config.get("WEBHOOK_WORKSPACE_ID")
+    workspace = (
+        db.session.get(Workspace, configured_workspace_id)
+        if configured_workspace_id
+        else Workspace.query.order_by(Workspace.id).first()
+    )
     record = DeploymentEvent(
         delivery_id=delivery_id,
+        workspace_id=workspace.id if workspace else None,
         event=event,
         repository=repo,
         branch=workflow_run.get("head_branch") or deployment.get("ref") or "",

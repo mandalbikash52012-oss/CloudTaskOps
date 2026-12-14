@@ -26,6 +26,7 @@ from werkzeug.security import generate_password_hash
 
 from .extensions import db
 from .jobs import process_once
+from .metrics import get_metrics
 from .models import (
     ApiToken,
     AuditLog,
@@ -88,6 +89,22 @@ def _template_context() -> dict[str, Any]:
             Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
             if current_user.is_authenticated
             else 0
+        ),
+        "recent_notifications": (
+            Notification.query.filter_by(user_id=current_user.id)
+            .order_by(Notification.id.desc())
+            .limit(5)
+            .all()
+            if current_user.is_authenticated
+            else []
+        ),
+        "all_workspaces": (
+            [
+                db.session.get(Workspace, m.workspace_id)
+                for m in Membership.query.filter_by(user_id=current_user.id).all()
+            ]
+            if current_user.is_authenticated
+            else []
         ),
     }
 
@@ -188,6 +205,7 @@ def login():
         flash("Invalid email or password.", "error")
         return redirect(url_for("platform.login"))
     record_login_attempt(email, ip, True)
+    session.clear()  # rotate pre-login session and CSRF token
     login_user(user)
     session.permanent = True
     audit("user.login", user.email)
@@ -212,19 +230,34 @@ def logout():
 @web_bp.get("/")
 @login_required
 def overview():
-    workspace_ids = _user_workspace_ids()
+    """Render a genuine, database-derived operations overview."""
+    active = _active_workspace()
+    workspace_ids = [active.id] if active and membership_for(active.id) else _user_workspace_ids()
+    day_count = request.args.get("days", 7, type=int) or 7
+    day_count = 7 if day_count not in (7, 30, 90) else day_count
+
     tasks = Task.query.filter(Task.workspace_id.in_(workspace_ids)).all()
+    projects = Project.query.filter(Project.workspace_id.in_(workspace_ids)).all()
     incidents = Incident.query.filter(Incident.workspace_id.in_(workspace_ids)).all()
     services = Service.query.filter(Service.workspace_id.in_(workspace_ids)).all()
-    checks = (
-        CheckResult.query.filter(CheckResult.service_id.in_([s.id for s in services]))
-        .order_by(CheckResult.checked_at)
+    jobs = Job.query.filter(Job.workspace_id.in_(workspace_ids)).all()
+    deployments = DeploymentEvent.query.filter(
+        DeploymentEvent.workspace_id.in_(workspace_ids)
+    ).all()
+    service_ids = [s.id for s in services]
+    checks = CheckResult.query.filter(CheckResult.service_id.in_(service_ids)).all()
+    audit_events = (
+        AuditLog.query.filter(AuditLog.workspace_id.in_(workspace_ids))
+        .order_by(AuditLog.created_at.desc())
+        .limit(8)
         .all()
     )
 
     today = utcnow().date()
-    days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
-    incident_series = [sum(1 for inc in incidents if inc.created_at.date() == day) for day in days]
+    start = today - timedelta(days=day_count - 1)
+    days = [start + timedelta(days=offset) for offset in range(day_count)]
+
+    incident_series = [sum(1 for i in incidents if i.created_at.date() == day) for day in days]
     check_series = [
         (
             sum(1 for c in checks if c.checked_at.date() == day and c.ok),
@@ -232,22 +265,100 @@ def overview():
         )
         for day in days
     ]
+    latency_series = [
+        round(
+            sum(c.response_ms or 0 for c in checks if c.checked_at.date() == day)
+            / max(sum(1 for c in checks if c.checked_at.date() == day), 1),
+            1,
+        )
+        for day in days
+    ]
+
+    resolved = [i for i in incidents if i.resolved_at and i.created_at.date() >= start]
+    mttr_minutes = (
+        round(
+            sum((i.resolved_at - i.created_at).total_seconds() for i in resolved)
+            / len(resolved)
+            / 60,
+            1,
+        )
+        if resolved
+        else None
+    )
+
+    severity_counts = Counter(i.severity for i in incidents if i.created_at.date() >= start)
+    task_status_counts = Counter(t.status for t in tasks)
+    job_status_counts = Counter(j.status for j in jobs)
+    completion = round(sum(1 for t in tasks if t.is_done) / len(tasks) * 100, 1) if tasks else None
+    availability = round(sum(1 for c in checks if c.ok) / len(checks) * 100, 1) if checks else None
+
+    project_progress = []
+    for project in projects:
+        project_tasks = [t for t in tasks if t.project_id == project.id]
+        done = sum(1 for t in project_tasks if t.is_done)
+        pct = round(done / len(project_tasks) * 100, 1) if project_tasks else 0.0
+        project_progress.append((project, len(project_tasks), pct))
+
+    metrics = get_metrics()
+
+    def _counter_total(metric) -> float:
+        children = getattr(metric, "_metrics", None) or getattr(metric, "_values", None) or {}
+        return sum(float(child._value.get()) for child in children.values())
+
+    # Labelled Prometheus metrics expose one child per label combination.
+    app_requests = _counter_total(metrics.http_requests) if metrics else 0
+    app_errors = _counter_total(metrics.http_errors) if metrics else 0
+    histogram_children = (
+        list(getattr(metrics.http_duration, "_metrics", {}).values()) if metrics else []
+    )
+    duration_sum = sum(float(child._sum.get()) for child in histogram_children)
+    # prometheus_client stores per-bucket counts; their sum is the observation count.
+    duration_count = sum(
+        float(bucket.get()) for child in histogram_children for bucket in child._buckets
+    )
+    app_avg_ms = (
+        round(duration_sum / duration_count * 1000, 1) if duration_sum and duration_count else None
+    )
+
     stats = {
-        "tasks": len(tasks),
-        "done": sum(1 for task in tasks if task.is_done),
-        "open_incidents": sum(1 for inc in incidents if inc.status != "resolved"),
-        "services_up": sum(1 for s in services if s.last_ok is True),
+        "active_projects": sum(1 for p in projects if p.status == "active"),
+        "open_tasks": sum(1 for t in tasks if not t.is_done),
+        "open_incidents": sum(1 for i in incidents if i.status != "resolved"),
+        "healthy_services": sum(1 for s in services if s.last_ok is True),
         "services_total": len(services),
-        "failed_jobs": Job.query.filter_by(status="failed").count(),
+        "failed_jobs": job_status_counts.get("failed", 0),
         "unread": Notification.query.filter_by(user_id=current_user.id, is_read=False).count(),
+        "completion": completion,
+        "availability": availability,
+        "mttr": mttr_minutes,
+        "app_requests": int(app_requests) if app_requests else 0,
+        "app_errors": int(app_errors) if app_errors else 0,
+        "app_avg_ms": app_avg_ms,
+        "deployments": len(deployments),
     }
     return render_template(
         "overview.html",
         stats=stats,
         days=[day.isoformat() for day in days],
+        day_count=day_count,
         incident_series=incident_series,
         check_series=check_series,
-        recent_incidents=incidents[-5:][::-1],
+        latency_series=latency_series,
+        severity_counts=severity_counts,
+        task_status_counts=task_status_counts,
+        job_status_counts=job_status_counts,
+        project_progress=project_progress,
+        services=services,
+        recent_incidents=sorted(
+            incidents, key=lambda i: i.created_at or datetime.min, reverse=True
+        )[:5],
+        recent_deployments=sorted(
+            deployments, key=lambda d: d.received_at or datetime.min, reverse=True
+        )[:5],
+        audit_events=audit_events,
+        recent_jobs=sorted(jobs, key=lambda j: j.created_at or datetime.min, reverse=True)[:5],
+        has_checks=bool(checks),
+        has_data=bool(projects or tasks or incidents or services or checks or jobs or deployments),
     )
 
 
@@ -487,6 +598,9 @@ def task_detail(task_id: int):
         labels=labels,
         comments=task.comments,
         author_names=names,
+        members=User.query.join(Membership)
+        .filter(Membership.workspace_id == task.workspace_id)
+        .all(),
     )
 
 
@@ -504,7 +618,16 @@ def task_update(task_id: int):
     task.status = status
     task.priority = priority
     task.due_date = _parse_date("due_date")
-    task.assignee_id = request.form.get("assignee_id", type=int) or None
+    if "assignee_id" in request.form:
+        assignee_id = request.form.get("assignee_id", type=int) or None
+        if (
+            assignee_id
+            and not Membership.query.filter_by(
+                workspace_id=task.workspace_id, user_id=assignee_id
+            ).first()
+        ):
+            abort(400, description="Assignee must be a member of this workspace.")
+        task.assignee_id = assignee_id
     task.updated_at = utcnow()
     audit("task.updated", task.title, task.workspace_id)
     db.session.commit()
@@ -647,6 +770,13 @@ def incident_new(workspace_id: int):
         abort(400)
     service_id = request.form.get("service_id", type=int) or None
     owner_id = request.form.get("owner_id", type=int) or None
+    if service_id and not Service.query.filter_by(id=service_id, workspace_id=workspace_id).first():
+        abort(400, description="Service must belong to this workspace.")
+    if (
+        owner_id
+        and not Membership.query.filter_by(workspace_id=workspace_id, user_id=owner_id).first()
+    ):
+        abort(400, description="Owner must be a member of this workspace.")
     incident = Incident(
         workspace_id=workspace_id,
         service_id=service_id,
@@ -1025,11 +1155,18 @@ def settings():
         prefs.in_app = bool(request.form.get("in_app"))
         new_password = request.form.get("new_password") or ""
         if new_password:
-            if len(new_password) < 10:
+            current_password = request.form.get("current_password") or ""
+            if not verify_password(current_user.password_hash, current_password):
+                flash("Current password is incorrect.", "error")
+            elif len(new_password) < 10:
                 flash("Password must be at least 10 characters.", "error")
             else:
                 current_user.password_hash = generate_password_hash(new_password)
-                flash("Password updated.", "success")
+                message = "Password updated. Please sign in again on other devices."
+                session.clear()  # invalidate all existing sessions for this user
+                login_user(current_user)
+                session.permanent = True
+                flash(message, "success")
         audit("settings.updated", current_user.email)
         db.session.commit()
     tokens = ApiToken.query.filter_by(user_id=current_user.id).all()
