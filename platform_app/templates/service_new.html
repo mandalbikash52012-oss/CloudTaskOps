@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block heading %}Add service{% endblock %}
+{% block subheading %}Only public, authorised endpoints are accepted{% endblock %}
+{% block content %}
+<section class="card" class="mw-620">
+  <div class="alert">Private, loopback and reserved addresses are rejected to prevent SSRF. Redirects are disabled and timeouts are capped.</div>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="name">Service name</label><input id="name" name="name" required maxlength="120"></div>
+  <div class="form-row"><label for="url">HTTP(S) URL</label><input id="url" name="url" type="url" required maxlength="500" placeholder="https://example.com/health"></div>
+  <div class="form-row"><label for="interval_seconds">Check interval (seconds, minimum 30)</label><input id="interval_seconds" name="interval_seconds" type="number" min="30" max="86400" value="60"></div>
+  <button class="btn btn-primary" type="submit">Add service</button>
+  <a class="btn btn-secondary" href="{{ url_for('platform.services', workspace_id=workspace.id) }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

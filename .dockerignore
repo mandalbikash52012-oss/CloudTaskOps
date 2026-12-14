@@ -13,6 +13,7 @@ instance/*.db
 instance/*.db-*
 tests/
 docs/
+!docs/platform-openapi.yaml
 *.md
 .env
 .DS_Store

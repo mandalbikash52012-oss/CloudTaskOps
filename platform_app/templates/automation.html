@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block heading %}Automation{% endblock %}
+{% block subheading %}Background jobs with retries and failure tracking{% endblock %}
+{% block content %}
+{% if current_user.is_authenticated and current_user.role == 'admin' %}
+<div class="toolbar">
+  <form method="post" action="{{ url_for('platform.automation_run') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-primary btn-sm" type="submit">Process queued jobs now</button>
+  </form>
+</div>
+{% endif %}
+<section class="grid grid-4">
+  <div class="stat"><span>Queued</span><strong>{{ queued_count }}</strong></div>
+  <div class="stat"><span>Running</span><strong>{{ running_count }}</strong></div>
+  <div class="stat"><span>Done</span><strong>{{ done_count }}</strong></div>
+  <div class="stat"><span>Failed</span><strong>{{ failed_count }}</strong></div>
+</section>
+<section class="card">
+{% if jobs %}<table><thead><tr><th>Kind</th><th>Status</th><th>Attempts</th><th>Run at</th><th>Error</th><th></th></tr></thead><tbody>
+{% for j in jobs %}<tr><td>{{ j.kind }}</td><td><span class="badge badge-{{ 'ok' if j.status == 'done' else ('danger' if j.status == 'failed' else 'info') }}">{{ j.status }}</span></td>
+<td>{{ j.attempts }}/{{ j.max_attempts }}</td><td>{{ j.run_at.strftime('%Y-%m-%d %H:%M') }}</td>
+<td class="muted">{{ (j.error or '')[:80] }}</td><td>
+{% if j.status == 'failed' %}<form method="post" action="{{ url_for('platform.job_retry', job_id=j.id) }}" class="confirm-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-secondary" type="submit">Retry</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>No jobs yet</strong><p>Jobs appear when service checks or reminders are scheduled.</p></div>{% endif %}
+</section>
+{% endblock %}

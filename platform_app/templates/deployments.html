@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block heading %}Deployments{% endblock %}
+{% block subheading %}Verified GitHub webhook events recorded locally{% endblock %}
+{% block content %}
+<section class="card">
+{% if events %}<table><thead><tr><th>Event</th><th>Repository</th><th>Branch</th><th>Commit</th><th>Conclusion</th><th>Received</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.event }}</td><td>{{ e.repository or '—' }}</td><td>{{ e.branch or '—' }}</td>
+<td><code>{{ (e.commit_sha or '—')[:8] }}</code></td>
+<td><span class="badge badge-{{ 'ok' if e.conclusion == 'success' else ('danger' if e.conclusion == 'failure' else 'info') }}">{{ e.conclusion or 'pending' }}</span></td>
+<td class="muted">{{ e.received_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>No deployment events yet</strong><p>Configure a signed GitHub webhook to populate this page. Nothing is fabricated here.</p></div>{% endif %}
+</section>
+{% endblock %}

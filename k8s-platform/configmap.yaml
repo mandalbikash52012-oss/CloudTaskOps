@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: cloudtaskops-platform
+data:
+  LOG_LEVEL: INFO
+  WORKER_ENABLED: "false"
+  WORKER_POLL_SECONDS: "10"
+  PORT: "8000"
+  SESSION_COOKIE_SECURE: "true"

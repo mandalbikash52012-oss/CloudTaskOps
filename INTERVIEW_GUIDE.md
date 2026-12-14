@@ -1128,15 +1128,43 @@ what you actually saw. These observations become interview evidence.
 
 - Flow: browser → Gunicorn (1 worker, 4 threads) → Flask factory → middleware →
   web/API/system routes → TaskService → TaskRepository → SQLite.
-- Tests: 91 passed, 94.6% branch coverage. CI: three jobs, 90% gate, pinned
-  SHAs, no deploy.
+- Tests: 91 original + 58 platform tests, 6 Playwright E2E. CI: five jobs,
+  lint matrix, secrets, Postgres platform job, container build/scan. Latest
+  verified run is linked from the final verification report.
 - Security: ProxyFix + Secure/`HttpOnly`/`SameSite=Lax` cookies, CSRF on forms,
   JSON-only API + optional key with `compare_digest`, demo-mode 403, strict
   CSP, same-origin redirects, non-root container.
 - Observability: four bounded-label metrics, `/health`, `/ready`, `/metrics`,
   four alert rules, loopback-only Prometheus/Grafana with a generated password.
 - Deployments: minikube v1.39.0 / Kubernetes v1.37.0 real rollout and recovery;
-  Render free read-only demo, manual deploy and manual rollback.
+  Render free read-only demo, manual deploy and manual rollback. Staging plan
+  for v2.0.0 is prepared but not deployed ($51/month recommended).
+- V2 platform: Flask-Login + SQLAlchemy/PostgreSQL, RBAC/workspace isolation,
+  incidents and MTTR, SSRF-safe monitor with DNS pinning, DB job queue,
+  Prometheus/Grafana/Loki, Mailpit email, OpenAPI/Swagger UI, 20 screenshots.
 - Honesty: self-directed portfolio project; AI assisted with drafting; only
-  `linux/arm64` was built; Terraform was validated, never applied; PostgreSQL,
-  login and automated deployment are future work.
+  `linux/arm64` was built; Terraform was validated, never applied; no paid
+  resources, no merge to main, no public v2 deployment.
+
+---
+
+## M. Five-minute v2 demonstration
+
+Use `docs/DEMO_GUIDE.md`. In short: start with `sh scripts/start-demo.sh`, sign
+in with the local-only credentials, switch to the labelled showcase workspace,
+show real metric cards and date filter, create/assign/move a task, show an
+incident timeline, run a service check, show a webhook deployment record, export
+the CSV, toggle dark mode and show mobile navigation.
+
+## N. Explaining AI-assisted work honestly
+
+Say: "This is a personal engineering project, not employment. I used AI as a
+learning assistant to draft and explain code, but I ran every command, wrote
+and fixed the tests, rebuilt containers after real failures and recorded only
+observed results. For example, I found and fixed a worker healthcheck that
+inherited an HTTP probe, a CSP issue that blocked inline chart styles, and a
+Prometheus label bug that made app latency appear as zero."
+
+Do not claim employment, customers, certifications or production traffic. Be
+ready to open `FINAL_VERIFICATION_REPORT.md` and show the exact commands and
+results.

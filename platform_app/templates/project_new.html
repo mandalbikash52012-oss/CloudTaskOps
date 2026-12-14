@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block heading %}New project{% endblock %}
+{% block subheading %}In {{ workspace.name }}{% endblock %}
+{% block content %}
+<section class="card" class="mw-560">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="name">Project name</label><input id="name" name="name" required maxlength="160"></div>
+  <div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="2000"></textarea></div>
+  <button class="btn btn-primary" type="submit">Create project</button>
+  <a class="btn btn-secondary" href="{{ url_for('platform.projects', workspace_id=workspace.id) }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block heading %}{{ workspace.name }}{% endblock %}
+{% block subheading %}Workspace slug: {{ workspace.slug }}{% endblock %}
+{% block content %}
+<section class="grid grid-4">
+  <div class="stat"><span>Projects</span><strong>{{ project_count }}</strong></div>
+  <div class="stat"><span>Tasks</span><strong>{{ task_count }}</strong></div>
+  <div class="stat"><span>Open incidents</span><strong>{{ incident_count }}</strong></div>
+  <div class="stat"><span>Services</span><strong>{{ service_count }}</strong></div>
+</section>
+<section class="card">
+  <h2>Quick actions</h2>
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{{ url_for('platform.project_new', workspace_id=workspace.id) }}">New project</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.task_new', workspace_id=workspace.id) }}">New task</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.incident_new', workspace_id=workspace.id) }}">New incident</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.service_new', workspace_id=workspace.id) }}">Add service</a>
+    <a class="btn btn-secondary" href="{{ url_for('platform.team', workspace_id=workspace.id) }}">Manage team</a>
+  </div>
+</section>
+{% endblock %}

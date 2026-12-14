@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block heading %}Services{% endblock %}
+{% block subheading %}HTTP endpoints you are authorised to monitor{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="toolbar"><a class="btn btn-primary" href="{{ url_for('platform.service_new', workspace_id=workspace.id) }}">Add service</a></div>
+{% if services %}<table><thead><tr><th>Name</th><th>URL</th><th>Last check</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in services %}<tr><td><a href="{{ url_for('platform.service_detail', service_id=s.id) }}">{{ s.name }}</a></td>
+<td class="muted">{{ s.url }}</td>
+<td>{{ s.last_checked_at.strftime('%Y-%m-%d %H:%M') if s.last_checked_at else 'Never' }}</td>
+<td>{% if s.last_ok is none %}<span class="badge badge-info">Not checked</span>
+{% elif s.last_ok %}<span class="badge badge-ok">Healthy</span>
+{% else %}<span class="badge badge-danger">Failing ({{ s.consecutive_failures }})</span>{% endif %}</td>
+<td><form method="post" action="{{ url_for('platform.service_toggle', service_id=s.id) }}" class="confirm-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-sm btn-secondary" type="submit">{{ 'Disable' if s.enabled else 'Enable' }}</button></form></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty"><strong>No services configured</strong><p>Add an authorised HTTP endpoint to begin real monitoring.</p></div>{% endif %}
+</section>
+{% endblock %}

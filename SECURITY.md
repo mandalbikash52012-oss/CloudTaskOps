@@ -38,6 +38,28 @@ steps to reproduce, impact and any suggested fix. Do not include real secrets.
 | Local exposure | Application and monitoring ports bind to `127.0.0.1` by default; Grafana requires a locally generated password from `monitoring/.env`. |
 | Supply chain | Gitleaks secret scan, pip-audit, SHA-pinned actions, Trivy image gate and a CycloneDX SBOM run in CI. |
 
+## v2 platform-specific controls
+
+- Authentication: scrypt password hashing, login lockout, session rotation on
+  login and password change, `HttpOnly`/`SameSite=Lax` cookies and `Secure`
+  cookies when configured behind TLS.
+- Authorization: workspace-scoped queries, role checks on every mutating route,
+  and validation that assigned users, owners and services belong to the same
+  workspace.
+- Registration can be disabled (`REGISTRATION_ENABLED=false`) for staging.
+- API bearer tokens, per-token rate limiting, CSRF on all web forms, strict
+  CSP with no inline scripts/styles, SQL parameterisation and Jinja autoescaping.
+- SSRF protection: DNS resolution, public-IP validation, `curl --resolve`
+  pinning, redirects disabled, timeouts and body-size caps.
+- Webhook HMAC-SHA256 verification and delivery-ID deduplication.
+- **Single-replica limitation:** rate limiting and Prometheus metrics are held
+  in process memory. The container and Kubernetes manifests enforce one Gunicorn
+  worker; multiple replicas require shared rate-limit/metric storage.
+- Loki local retention is configured to 1 week with the compactor enabled;
+  this is a local demonstration setting, not a production log pipeline.
+- Admin interfaces (PostgreSQL, Prometheus, Grafana, Loki, Mailpit) bind to
+  `127.0.0.1` only and are never exposed publicly.
+
 ## Known limitations (honest disclosure)
 
 - There is **no user authentication or per-user authorisation**. The public deployment is therefore kept read-only with `DEMO_MODE=true`; a writable multi-user deployment would need real access control.

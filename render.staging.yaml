@@ -1,0 +1,83 @@
+# SEPARATE staging deployment for the authenticated platform.
+# This file does NOT touch the existing public read-only demo service.
+# No deploy is performed by creating this file. Auto-deploy is disabled.
+# Pricing verified from https://render.com/pricing on 2026-12-13.
+services:
+  - type: web
+    name: cloudtaskops-platform-staging
+    runtime: docker
+    dockerfilePath: ./Dockerfile.platform
+    plan: 1c-2g
+    region: oregon
+    autoDeployTrigger: "off"
+    healthCheckPath: /platform/health
+    envVars:
+      - key: PLATFORM_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloudtaskops-platform-staging-db
+          property: connectionString
+      - key: REGISTRATION_ENABLED
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DEMO_MODE
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: WORKER_ENABLED
+        value: "false"
+      - key: RETENTION_ENABLED
+        value: "true"
+      - key: ESCALATION_MINUTES
+        value: "60"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+
+  - type: worker
+    name: cloudtaskops-platform-staging-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile.platform
+    plan: 0.5c-512mb
+    region: oregon
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PLATFORM_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloudtaskops-platform-staging-db
+          property: connectionString
+      - key: WORKER_ENABLED
+        value: "true"
+      - key: WORKER_POLL_SECONDS
+        value: "10"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+databases:
+  - name: cloudtaskops-platform-staging-db
+    plan: 0.5c-1g
+    region: oregon
+    databaseName: cloudtaskops_staging

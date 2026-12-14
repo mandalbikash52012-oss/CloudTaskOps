@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block heading %}Workspaces{% endblock %}
+{% block subheading %}Isolated spaces for teams and projects{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-primary" href="{{ url_for('platform.workspace_new') }}">New workspace</a></div>
+<section class="card">
+{% if memberships %}
+<table><thead><tr><th>Workspace</th><th>Your role</th><th>Created</th><th></th></tr></thead><tbody>
+{% for m in memberships %}
+{% set ws = workspace_map[m.workspace_id] if workspace_map is defined else none %}
+<tr><td><strong>{{ ws.name if ws else m.workspace_id }}</strong><br><small class="muted">{{ ws.slug if ws else '' }}</small></td>
+<td><span class="badge badge-info">{{ m.role }}</span></td>
+<td class="muted">{{ m.created_at.strftime('%Y-%m-%d') }}</td>
+<td><a class="btn btn-sm btn-secondary" href="{{ url_for('platform.workspace_detail', workspace_id=m.workspace_id) }}">Open</a></td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><strong>No workspaces</strong><p>Create a workspace to start managing projects, tasks and incidents.</p></div>{% endif %}
+</section>
+{% endblock %}

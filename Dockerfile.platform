@@ -1,0 +1,34 @@
+# syntax=docker/dockerfile:1
+# Authenticated CloudTaskOps platform image (separate from the public demo).
+FROM python:3.12-slim AS builder
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /build
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+COPY requirements.txt requirements-platform.txt ./
+RUN python -m pip install --upgrade pip \
+    && python -m pip install -r requirements.txt -r requirements-platform.txt \
+    && find /opt/venv -name bom.cdx.json -delete
+
+FROM python:3.12-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" PORT=8000
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/local/bin/python -m pip uninstall -y setuptools \
+    && find /usr/local -name bom.cdx.json -delete \
+    && groupadd --system appgroup \
+    && useradd --system --gid appgroup --home-dir /app appuser
+WORKDIR /app
+COPY --from=builder /opt/venv /opt/venv
+COPY --chown=appuser:appgroup platform_app ./platform_app
+COPY --chown=appuser:appgroup docs/platform-openapi.yaml ./docs/platform-openapi.yaml
+COPY --chown=appuser:appgroup serve_platform.py platform_cli.py worker.py wsgi_platform.py wsgi_demo.py ./
+RUN mkdir -p /app/instance && chown -R appuser:appgroup /app
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request,os,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('PORT','8000')+'/platform/health',timeout=3).status==200 else 1)" || exit 1
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 90 --access-logfile - --error-logfile - wsgi_platform:app"]

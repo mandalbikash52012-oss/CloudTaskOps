@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block heading %}Reports{% endblock %}
+{% block subheading %}Calculated from stored records only{% endblock %}
+{% block content %}
+<section class="grid grid-4">
+  <div class="stat"><span>Tasks</span><strong>{{ tasks_total }}</strong><small>{{ tasks_done }} done</small></div>
+  <div class="stat"><span>Incidents</span><strong>{{ incidents_total }}</strong></div>
+  <div class="stat"><span>MTTR</span><strong>{{ mttr if mttr is not none else '—' }}</strong><small>minutes</small></div>
+  <div class="stat"><span>Availability</span><strong>{{ availability if availability is not none else '—' }}</strong><small>% of {{ checks_total }} checks</small></div>
+</section>
+<section class="card">
+  <h2>Incidents by severity</h2>
+  {% if severity_counts %}{% for severity, count in severity_counts.items() %}
+  <p><span class="badge badge-{{ severity.lower() }}">{{ severity }}</span> {{ count }}</p>
+  {% endfor %}{% else %}<div class="empty"><strong>No incident data</strong></div>{% endif %}
+</section>
+{% endblock %}

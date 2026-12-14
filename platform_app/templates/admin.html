@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block heading %}Platform inventory{% endblock %}
+{% block subheading %}Read-only platform-wide view restricted to administrators{% endblock %}
+{% block content %}
+<section class="grid grid-4">
+  <div class="stat"><span>Users</span><strong>{{ users|length }}</strong></div>
+  <div class="stat"><span>Workspaces</span><strong>{{ workspaces|length }}</strong></div>
+</section>
+<section class="card"><h2>Users</h2>
+<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'Yes' if u.is_active else 'No' }}</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Workspaces</h2>
+<table><thead><tr><th>Name</th><th>Slug</th><th>Owner ID</th></tr></thead><tbody>
+{% for w in workspaces %}<tr><td>{{ w.name }}</td><td>{{ w.slug }}</td><td>{{ w.owner_id }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

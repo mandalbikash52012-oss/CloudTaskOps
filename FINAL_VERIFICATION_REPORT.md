@@ -162,7 +162,50 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
   genuine files captured from running software.
 - Free-tier Render data is ephemeral; the service may sleep when idle.
 
-## 10. Overall status
+## 10. Premium UI and full functional verification (2026-14-12)
+
+| Check | Command / evidence | Result |
+|-------|--------------------|--------|
+| Audit both versions | Read-only explore agent inspected `app/` and `platform_app/`; 149 tests passed | PASS |
+| v1 defects fixed | `openCreate()` resets create form; filter forms target Tasks view | PASS |
+| v2 functional defects fixed | Task edit keeps/validates assignee; webhook events assigned to workspace; CSP inline handlers replaced; recent lists ordered; version strings aligned | PASS |
+| Security defects fixed | Cross-tenant FK validation, session rotation, ProxyFix, single worker, password re-auth, preference wiring, OpenAPI in image | PASS |
+| Worker health defect | Diagnosed inherited HTTP healthcheck; `/proc`-based check; worker healthy | PASS |
+| PostgreSQL readiness | Worker DB wait + retry backoff; compose depends on postgres healthy | PASS |
+| Premium UI | Required palette, consistent 18px icons, sidebar contrast, workspace selector, user/notification menus, breadcrumbs, responsive nav, themes | PASS |
+| Real dashboard data | Active-workspace filtering; health, availability, latency, severity, progress, deployments, activity, jobs from real data | PASS |
+| Showcase workspace | `seed-showcase` created separate labelled workspace without overwriting existing data | PASS |
+| Real monitoring | 3 real checks against own Render endpoint: HTTP 200, 187–307 ms | PASS |
+| Deployment tracking | Signed webhook 202, duplicate 200, bad signature 401, event stored in showcase workspace | PASS |
+| Loki retention | `/config` shows `1w` retention and compactor enabled; `/ready` 200 | PASS |
+| Grafana | 5 panels render; Prometheus targets up | PASS |
+| Tests | 91 v1 + 58 v2 + 6 Playwright E2E | PASS |
+| Performance (M4/16 GB) | 10/25/50 users, 0 failures, 20/45/71 req/s, p95 57/110/210 ms | PASS |
+| Screenshots | 14 new v2 PNGs under `docs/screenshots/` | PASS |
+
+### Final commit and CI
+
+- Commit: `8d034f6` on `feature/enterprise-platform`
+- PR: <https://github.com/mandalbikash52012-oss/CloudTaskOps/pull/2> — OPEN, not merged
+- CI run: <https://github.com/mandalbikash52012-oss/CloudTaskOps/actions/runs/49213325359> — `success`
+- All 5 checks pass, including the new platform image build/smoke/Trivy step.
+- No public v2 deployment, paid resource or database volume deletion was performed.
+
+### Zero-cost public showcase (proposed, not deployed)
+
+| Check | Evidence | Result |
+|-------|----------|--------|
+| Config | `render.demo.yaml`, `wsgi_demo.py`, `seed-public-demo` | prepared |
+| Local free-tier simulation | 512 MB / 0.5 CPU container, ~82 MB RSS | PASS |
+| Health | `/platform/health` 200 | PASS |
+| All 14 public modules | 15 URLs returned 200 via Playwright | PASS |
+| Read-only guard | POST/PUT/PATCH/DELETE 403 with `read_only` JSON | PASS |
+| Registration/admin/docs/webhook | 403 | PASS |
+| Responsive | desktop/tablet/mobile screenshots, no console errors | PASS |
+| Screenshots | `docs/screenshots/public-demo/` | PASS |
+| Public deployment | not applied; existing v1 site untouched | BLOCKED pending approval |
+
+## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were
 executed and recorded. After approval, the branch was pushed, PR #1 was merged,

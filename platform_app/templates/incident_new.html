@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block heading %}New incident{% endblock %}
+{% block subheading %}Record a disruption in {{ workspace.name }}{% endblock %}
+{% block content %}
+<section class="card" class="mw-680">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="title">Title</label><input id="title" name="title" required maxlength="200"></div>
+  <div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="4000"></textarea></div>
+  <div class="grid grid-3">
+    <div class="form-row"><label for="severity">Severity</label><select id="severity" name="severity">
+      {% for s in ['SEV1','SEV2','SEV3','SEV4'] %}<option value="{{ s }}"{% if s == 'SEV3' %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="service_id">Service</label><select id="service_id" name="service_id">
+      <option value="">None</option>{% for s in services %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="owner_id">Owner</label><select id="owner_id" name="owner_id">
+      <option value="">Unassigned</option>{% for u in members %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></div>
+  </div>
+  <button class="btn btn-primary" type="submit">Create incident</button>
+  <a class="btn btn-secondary" href="{{ url_for('platform.incidents', workspace_id=workspace.id) }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

@@ -95,7 +95,19 @@
   var fieldDue = document.getElementById("field-due");
   var fieldCompleted = document.getElementById("field-completed");
 
-  function openCreate() { openDialog(taskDialog); }
+  function openCreate() {
+    if (taskForm) {
+      taskForm.action = taskForm.dataset.createUrl || window.location.pathname;
+      dialogTitle.textContent = "Create a task";
+      submitButton.textContent = "Create task";
+      fieldTitle.value = "";
+      fieldDescription.value = "";
+      fieldPriority.value = "medium";
+      fieldDue.value = "";
+      fieldCompleted.checked = false;
+    }
+    openDialog(taskDialog);
+  }
 
   document.querySelectorAll("#open-create, #open-create-empty").forEach(function (button) {
     button.addEventListener("click", openCreate);

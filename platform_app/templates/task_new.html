@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block heading %}New task{% endblock %}
+{% block subheading %}In {{ workspace.name }}{% endblock %}
+{% block content %}
+<section class="card" class="mw-680">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-row"><label for="title">Title</label><input id="title" name="title" required maxlength="200"></div>
+  <div class="form-row"><label for="project_id">Project</label><select id="project_id" name="project_id" required>
+    {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+  <div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="4000"></textarea></div>
+  <div class="grid grid-3">
+    <div class="form-row"><label for="status">Status</label><select id="status" name="status">
+      {% for s in ['todo','in_progress','review','done'] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="priority">Priority</label><select id="priority" name="priority">
+      {% for p in ['low','medium','high','critical'] %}<option value="{{ p }}"{% if p == 'medium' %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div class="form-row"><label for="due_date">Due date</label><input id="due_date" name="due_date" type="date"></div>
+  </div>
+  <div class="form-row"><label for="assignee_id">Assignee</label><select id="assignee_id" name="assignee_id">
+    <option value="">Unassigned</option>{% for u in members %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></div>
+  <button class="btn btn-primary" type="submit">Create task</button>
+  <a class="btn btn-secondary" href="{{ url_for('platform.tasks', workspace_id=workspace.id) }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

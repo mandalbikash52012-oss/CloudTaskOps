@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block heading %}{{ service.name }}{% endblock %}
+{% block subheading %}{{ service.url }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="toolbar">
+    <form method="post" action="{{ url_for('platform.service_check', service_id=service.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-primary" type="submit">Run check now</button>
+    </form>
+    <span class="badge badge-{{ 'ok' if service.last_ok else 'danger' }}">{{ 'Healthy' if service.last_ok else 'Failing or unchecked' }}</span>
+    <span class="muted">Interval: {{ service.interval_seconds }}s · Consecutive failures: {{ service.consecutive_failures }}</span>
+  </div>
+  {% if checks %}
+  <div class="chart">
+    {% for c in checks %}<div class="chart-col"><div class="chart-bar {{ '' if c.ok else 'warn' }}" data-height="{{ [100 - (c.response_ms or 0) / 20, 5]|max }}%"></div><small>{{ c.status_code or 'ERR' }}</small></div>{% endfor %}
+  </div>
+  <table class="mt-16"><thead><tr><th>Checked</th><th>OK</th><th>Status</th><th>Response</th><th>Error</th></tr></thead><tbody>
+  {% for c in checks[::-1] %}<tr><td>{{ c.checked_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ 'Yes' if c.ok else 'No' }}</td>
+  <td>{{ c.status_code or '—' }}</td><td>{{ c.response_ms or '—' }} ms</td><td class="muted">{{ c.error or '' }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<div class="empty"><strong>No checks recorded</strong><p>Run a check to create real availability data.</p></div>{% endif %}
+</section>
+{% endblock %}

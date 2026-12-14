@@ -24,6 +24,8 @@ htmlcov/
 # Application data
 instance/*.db
 instance/*.db-*
+instance/demo-credentials.txt
+instance/demo.env
 *.sqlite
 *.sqlite3
 
@@ -43,3 +45,4 @@ terraform/*.tfvars
 
 # Kubernetes (never commit real secrets)
 k8s/secret.yaml
+k8s-platform/secret.yaml

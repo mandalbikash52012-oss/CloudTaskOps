@@ -1,0 +1,15 @@
+# LOCAL email testing only. Mailpit is bound to loopback so no real external
+# email can be sent and nobody else on the network can use the SMTP relay.
+# Start:  docker compose -f compose.platform-mailpit.yml up -d
+# Verify: curl http://127.0.0.1:8025/api/v2/messages
+# Stop:   docker compose -f compose.platform-mailpit.yml down
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cloudtaskops-platform-mailpit
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # Web UI + API
+    environment:
+      MP_MAX_MESSAGES: "500"
+    restart: unless-stopped
