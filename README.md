@@ -21,13 +21,15 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 > **Authenticated platform v2.0.0:** a separate PostgreSQL-backed application
 > with users, workspaces, projects, kanban tasks, incidents, SSRF-safe service
 > monitoring, background jobs, OpenAPI/Swagger, Prometheus/Grafana/Loki, local
-> Mailpit email and a versioned REST API is verified on branch
-> `feature/enterprise-platform`. PR #2 is open, CI is green, and it is **not
-> merged or publicly deployed**. See [`RELEASE_NOTES_v2.0.0.md`](RELEASE_NOTES_v2.0.0.md),
+> Mailpit email and a versioned REST API. Merged into `main` via PR #2 on
+> 2026-12-14 and released as [`v2.0.0`](https://github.com/mandalbikash52012-oss/CloudTaskOps/releases/tag/v2.0.0);
+> CI is green. It is **not publicly deployed** — the live demo still serves
+> read-only v1; switching Render requires the manual dashboard steps below.
+> See [`RELEASE_NOTES_v2.0.0.md`](RELEASE_NOTES_v2.0.0.md),
 > [`docs/PLATFORM.md`](docs/PLATFORM.md) and
 > [`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md).
 
-**Verified locally:** 91 v1 tests, 58 v2 tests, 6 Playwright E2E tests; Ruff,
+**Verified locally:** 91 v1 tests, 62 v2 tests, 6 Playwright E2E tests; Ruff,
 pip-audit, Gitleaks and Trivy clean. Staged local load: 10/25/50 users, 0
 errors. See the [final verification report](FINAL_VERIFICATION_REPORT.md).
 

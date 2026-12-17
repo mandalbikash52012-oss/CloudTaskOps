@@ -1,9 +1,10 @@
 # CloudTaskOps v2.0.0 — Release Notes
 
 **Date:** 2026-12-13
-**Branch:** `feature/enterprise-platform`
-**Status:** verified locally and in GitHub Actions; **not merged** into `main`
-and **not publicly deployed**.
+**Branch:** `feature/enterprise-platform` (merged into `main` via PR #2)
+**Status:** verified locally and in GitHub Actions; merged into `main` on
+2026-12-14 and released as `v2.0.0` the same day. **Not publicly deployed** —
+the live Render website still serves read-only v1.
 
 ## Summary
 
@@ -75,10 +76,12 @@ changed.
 - Free-tier public demo remains SQLite and read-only; data resets on restart.
 - API rate limiting is per-process/in-memory, not distributed.
 - Loki retention is not configured for long-term storage.
-- No paid cloud resources, merge to main or public replacement was performed.
+- No paid cloud resources or public replacement were performed. The merge to
+  `main` completed via PR #2 on 2026-12-14.
 
 ## Upgrade path
 
-Merge PR #2 only after review and explicit approval, then deploy the
-authenticated platform to a separate staging service using
-`docs/STAGING_DEPLOYMENT.md` and `docs/DEPLOYMENT_ROLLBACK_PLAN.md`.
+PR #2 was reviewed, merged to `main` on 2026-12-14 and tagged `v2.0.0`. Next
+step: deploy the authenticated platform to a separate staging service using
+`docs/STAGING_DEPLOYMENT.md` and `docs/DEPLOYMENT_ROLLBACK_PLAN.md`, after
+separate approval.
