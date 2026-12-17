@@ -220,6 +220,10 @@ use.
 
 ## Author
 
+<p align="center">
+  <img src="docs/images/bikash-mandal.jpg" alt="Photo of Bikash Mandal" width="160">
+</p>
+
 **Bikash Mandal** — self-directed learning portfolio, December 2026.
 [GitHub](https://github.com/mandalbikash52012-oss/CloudTaskOps) ·
 [Live demo](https://cloudtaskops.onrender.com) ·
