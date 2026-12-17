@@ -54,12 +54,16 @@ def test_full_user_journey(page, server):
     page.get_by_role("button", name="Save changes").click()
     assert "Browser task edited" in page.content()
 
-    # Kanban status transition.
+    # Kanban status transition. The board status <select> auto-submits on
+    # change (see platform.js), so wait for that form submission to navigate
+    # back to the board before moving on; navigating away immediately races
+    # the in-flight submit and fails intermittently with ERR_ABORTED.
     page.goto(f"{server}/workspaces/{workspace_id}/board")
     page.screenshot(path=str(SHOTS / "platform-board.png"), full_page=True)
-    page.locator("select[name=status]").first.select_option("done")
+    with page.expect_navigation(url=f"**/workspaces/{workspace_id}/board"):
+        page.locator("select[name=status]").first.select_option("done")
     page.goto(f"{server}/tasks/1")
-    assert "done" in page.content().lower()
+    assert "Status: done" in page.content()
 
     # Incident management.
     page.goto(f"{server}/workspaces/{workspace_id}/incidents/new")
