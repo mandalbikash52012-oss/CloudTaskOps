@@ -61,7 +61,7 @@ spec:
               drop: [ALL]
           readinessProbe:
             httpGet:
-              path: /platform/health
+              path: /platform/ready
               port: http
             periodSeconds: 10
             timeoutSeconds: 3

@@ -229,6 +229,19 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
 | Browser verification | Desktop and 390 px mobile, no page errors | PASS |
 | Screenshots | `docs/screenshots/github-pages-showcase.png` and `-mobile.png` | PASS |
 
+### Health-check reliability fix (2026-12-17)
+
+| Check | Evidence | Result |
+|-------|----------|--------|
+| Safari connectivity | App container was crash-looping because PostgreSQL had exited | diagnosed |
+| PostgreSQL auto-restart | `restart: unless-stopped` added to `docker-compose.platform.yml` | PASS |
+| v2 readiness endpoint | `GET /platform/ready` added, returns 200 `{"status":"ready"}` | PASS |
+| Kubernetes probes | readiness `/platform/ready`, liveness `/platform/health`; pods 1/1 | PASS |
+| Docker health | app/worker/postgres all `healthy` | PASS |
+| Service monitoring | real checks continue to record HTTP 200 and response times | PASS |
+| Full suites | 91 v1 + 65 v2 + 6 E2E tests pass | PASS |
+| Browser | local dashboard reopened in Safari at `http://127.0.0.1:8001` | PASS |
+
 ## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were

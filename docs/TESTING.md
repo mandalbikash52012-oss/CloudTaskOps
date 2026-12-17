@@ -10,6 +10,7 @@ All commands run from the repository root with `.venv` activated.
 | v2 platform | `.venv/bin/python -m pytest tests_platform -q` | 58 passed |
 | PostgreSQL integration | `DATABASE_URL=postgresql+psycopg://cloudtaskops:localdevpassword@localhost:5432/cloudtaskops .venv/bin/python -m pytest tests_platform -q` | 58 passed |
 | Playwright E2E | `.venv/bin/python -m pytest tests_e2e -q` | 6 passed |
+| v2 health/readiness | `.venv/bin/python -m pytest tests_platform/test_health.py -q` | 3 passed |
 | Lint | `.venv/bin/ruff check app tests platform_app tests_platform tests_e2e` | All checks passed |
 | Format | `.venv/bin/ruff format --check app tests platform_app tests_platform tests_e2e` | All formatted |
 | Dependency audit | `.venv/bin/python -m pip_audit -r requirements.txt -r requirements-platform.txt` | No known vulnerabilities |
@@ -45,3 +46,8 @@ Repeat with `-u 25` and `-u 50`. Record throughput, median, p95, error rate and
 - Backup and restore into an isolated disposable database.
 - Signed webhook: 202 valid, 200 duplicate, 401 invalid signature.
 - Loki retention from `/config`; Grafana dashboard panels from Playwright.
+- Health endpoints: v1 `/health` live 200; v2 `/platform/health` and
+  `/platform/ready` 200; Docker app/worker/postgres `healthy`; Kubernetes
+  readiness `/platform/ready` and liveness `/platform/health` verified.
+- Reliability fix: PostgreSQL Compose service now uses `restart: unless-stopped`
+  so a Docker daemon interruption does not leave the app crash-looping.

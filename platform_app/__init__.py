@@ -167,6 +167,15 @@ def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:
         except Exception:
             return jsonify({"status": "unhealthy", "database": "unavailable"}), 503
 
+    @app.get("/platform/ready")
+    def platform_ready():
+        """Readiness probe: can this instance serve requests right now?"""
+        try:
+            db.session.execute(db.text("SELECT 1"))
+            return jsonify({"status": "ready", "database": "ok", "version": __version__}), 200
+        except Exception:
+            return jsonify({"status": "not_ready", "database": "unavailable"}), 503
+
     @app.get(METRICS_PATH)
     def platform_metrics():
         """Internal Prometheus scrape endpoint (no auth; bind to loopback)."""
