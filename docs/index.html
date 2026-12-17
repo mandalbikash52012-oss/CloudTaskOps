@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudTaskOps — Cloud Operations Engineering Portfolio</title>
+<meta name="description" content="CloudTaskOps: a cloud-native task management and DevOps monitoring platform by Bikash Mandal.">
+<style>
+  :root{--navy:#0F172A;--indigo:#4F46E5;--sky:#0284C7;--emerald:#059669;--amber:#D97706;--red:#DC2626;--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#64748B;--border:#E2E8F0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--indigo);text-decoration:none}a:hover{text-decoration:underline}
+  header{background:var(--navy);color:#fff;padding:52px 22px;text-align:center}
+  header .tag{display:inline-block;background:rgba(79,70,229,.25);border:1px solid rgba(129,140,248,.5);border-radius:999px;padding:5px 14px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#C7D2FE}
+  header h1{margin:16px 0 6px;font-size:2.6rem;letter-spacing:-.04em}
+  header p{margin:0 auto;max-width:720px;color:#CBD5E1}
+  .links{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:10px 18px;border-radius:9px;background:var(--indigo);color:#fff;font-weight:650}
+  .btn.alt{background:transparent;border:1px solid #475569;color:#E2E8F0}
+  .btn:hover{text-decoration:none;filter:brightness(1.08)}
+  main{max-width:1120px;margin:0 auto;padding:34px 20px 60px}
+  section{margin-bottom:34px}
+  h2{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+  .card strong{display:block;font-size:1.6rem;color:var(--indigo)}
+  .card span{color:var(--muted);font-size:.85rem}
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+  figure img{width:100%;border-radius:9px;display:block;border:1px solid var(--border)}
+  figcaption{padding:8px 6px 4px;color:var(--muted);font-size:.82rem}
+  pre{background:var(--navy);color:#E2E8F0;padding:16px;border-radius:12px;overflow-x:auto;font-size:.85rem}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  ul{padding-left:20px}li{margin-bottom:7px}
+  .note{border-left:4px solid var(--amber);padding:12px 16px;background:#FFFBEB;border-radius:8px;color:#78350F}
+  footer{text-align:center;padding:28px;color:var(--muted);border-top:1px solid var(--border);background:#fff}
+  @media(max-width:820px){.g4,.g3,.g2,.gallery{grid-template-columns:1fr}header h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">Cloud • DevOps • SRE • Full Stack</span>
+  <h1>CloudTaskOps</h1>
+  <p>A genuinely working cloud operations platform with a premium dashboard, REST API, PostgreSQL persistence, CI/CD, monitoring, security testing and a zero-cost public demonstration.</p>
+  <div class="links">
+    <a class="btn" href="https://github.com/mandalbikash52012-oss/CloudTaskOps">View source code</a>
+    <a class="btn alt" href="https://cloudtaskops.onrender.com">Live demo</a>
+    <a class="btn alt" href="https://github.com/mandalbikash52012-oss/CloudTaskOps/releases/tag/v2.0.0">v2.0.0 release</a>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2>Verified achievements</h2>
+  <p class="sub">All numbers below come from executed commands and real runs — not estimates.</p>
+  <div class="grid g4">
+    <div class="card"><strong>91</strong><span>v1 automated tests passing</span></div>
+    <div class="card"><strong>62</strong><span>v2 platform tests passing</span></div>
+    <div class="card"><strong>6</strong><span>Playwright browser workflows</span></div>
+    <div class="card"><strong>5/5</strong><span>GitHub Actions checks green</span></div>
+    <div class="card"><strong>0</strong><span>HIGH/CRITICAL Trivy findings</span></div>
+    <div class="card"><strong>15</strong><span>public demo pages verified</span></div>
+    <div class="card"><strong>50</strong><span>concurrent users load-tested</span></div>
+    <div class="card"><strong>v2.0.0</strong><span>published GitHub release</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>What the platform does</h2>
+  <div class="grid g3">
+    <div class="card"><strong>Operations</strong><span>Workspaces, role-based access, projects, Kanban tasks, comments, labels, filters, pagination and CSV export.</span></div>
+    <div class="card"><strong>Reliability</strong><span>Incidents with severity, timeline, escalation, MTTR, SSRF-safe service checks, auto-incidents and recovery.</span></div>
+    <div class="card"><strong>Engineering</strong><span>Background job queue, signed GitHub webhooks, OpenAPI/Swagger UI, Prometheus metrics, Grafana and Loki.</span></div>
+    <div class="card"><strong>Security</strong><span>Scrypt hashing, CSRF, strict CSP, workspace isolation, rate limiting, webhook HMAC and read-only public mode.</span></div>
+    <div class="card"><strong>Cloud</strong><span>Multi-stage non-root Docker image, Compose stack, Minikube manifests, Terraform demonstration and Render blueprint.</span></div>
+    <div class="card"><strong>Quality</strong><span>Ruff, pytest, pytest-cov, pip-audit, Gitleaks, Trivy, Locust and genuine browser screenshots.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Genuine screenshots</h2>
+  <p class="sub">Captured from the actually running application, not mockups.</p>
+  <div class="gallery">
+    <figure><img src="screenshots/v2-overview-light.png" alt="Overview dashboard light theme"><figcaption>Overview — light theme</figcaption></figure>
+    <figure><img src="screenshots/v2-overview-dark.png" alt="Overview dashboard dark theme"><figcaption>Overview — dark theme</figcaption></figure>
+    <figure><img src="screenshots/v2-board.png" alt="Kanban board"><figcaption>Kanban task board</figcaption></figure>
+    <figure><img src="screenshots/v2-incidents.png" alt="Incident management"><figcaption>Incident management</figcaption></figure>
+    <figure><img src="screenshots/v2-services.png" alt="Service monitoring"><figcaption>Service monitoring</figcaption></figure>
+    <figure><img src="screenshots/v2-grafana-dashboard.png" alt="Grafana dashboard"><figcaption>Grafana monitoring dashboard</figcaption></figure>
+    <figure><img src="screenshots/v2-mobile.png" alt="Mobile layout"><figcaption>Mobile responsive layout</figcaption></figure>
+    <figure><img src="screenshots/public-demo/overview.png" alt="Public read-only demo"><figcaption>Read-only public showcase</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Run it locally</h2>
+  <pre><code>git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git
+cd CloudTaskOps
+sh scripts/start-demo.sh
+# opens http://127.0.0.1:8001</code></pre>
+  <p>Full documentation: <a href="https://github.com/mandalbikash52012-oss/CloudTaskOps#readme">README</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="DEMO_GUIDE.md">Demo guide</a> · <a href="TESTING.md">Testing</a> · <a href="PUBLIC_DEMO.md">Public demo config</a>.</p>
+</section>
+
+<section class="note">
+  <strong>Honest scope:</strong> the public URL currently serves the original read-only v1 demo. The complete authenticated PostgreSQL v2 platform runs locally; the zero-cost v2 public showcase is prepared and locally verified but requires a manual Render dashboard change. No paid resources were created.
+</section>
+</main>
+
+<footer>CloudTaskOps · Built and documented by <strong>Bikash Mandal</strong> · Final-year B.Tech CSE (AI &amp; ML), SVCET Autonomous · MIT License</footer>
+</body>
+</html>
