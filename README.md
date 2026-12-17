@@ -5,7 +5,8 @@ Flask application, SQLite data layer, REST API, automated tests, a non-root
 container, GitHub Actions quality gates, Prometheus metrics, a free-tier cloud
 demonstration, and local Kubernetes/Terraform/monitoring examples.
 
-**[Live demo (read-only)](https://cloudtaskops.onrender.com)** ·
+**[Project showcase — view everything](https://mandalbikash52012-oss.github.io/CloudTaskOps/)** ·
+[Live demo (read-only)](https://cloudtaskops.onrender.com) ·
 [Source code](https://github.com/mandalbikash52012-oss/CloudTaskOps) ·
 [Documentation](docs/ARCHITECTURE.md)
 

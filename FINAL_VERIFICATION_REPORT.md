@@ -219,6 +219,16 @@ downloaded CI reports recorded 91 tests with 0 failures, 0 pip-audit issues,
 | Local enterprise application | still healthy at `http://127.0.0.1:8001`, version 2.0.0 |
 | Local database volume | `cloudtaskops_platform-db-data` preserved |
 
+### GitHub Pages portfolio showcase (2026-12-17)
+
+| Check | Evidence | Result |
+|-------|----------|--------|
+| Pages source | `main:/docs`, enabled via GitHub API, public, HTTPS enforced | PASS |
+| Showcase URL | <https://mandalbikash52012-oss.github.io/CloudTaskOps/> | HTTP 200 |
+| Assets and docs | Screenshot and `ARCHITECTURE.md` links returned 200 | PASS |
+| Browser verification | Desktop and 390 px mobile, no page errors | PASS |
+| Screenshots | `docs/screenshots/github-pages-showcase.png` and `-mobile.png` | PASS |
+
 ## 11. Overall status
 
 All checks that can be executed locally without credentials or payments were
