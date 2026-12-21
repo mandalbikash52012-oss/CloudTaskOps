@@ -9,7 +9,7 @@ All commands run from the repository root with `.venv` activated.
 | v1 application | `.venv/bin/python -m pytest tests -q` | 91 passed |
 | v2 platform | `.venv/bin/python -m pytest tests_platform -q` | 58 passed |
 | PostgreSQL integration | `DATABASE_URL=postgresql+psycopg://cloudtaskops:localdevpassword@localhost:5432/cloudtaskops .venv/bin/python -m pytest tests_platform -q` | 58 passed |
-| Playwright E2E | `.venv/bin/python -m pytest tests_e2e -q` | 6 passed |
+| Playwright E2E | `.venv/bin/python -m pytest tests_e2e -q` | 6 passed (screenshots go to a temp dir, not the repo) |
 | v2 health/readiness | `.venv/bin/python -m pytest tests_platform/test_health.py -q` | 3 passed |
 | Lint | `.venv/bin/ruff check app tests platform_app tests_platform tests_e2e` | All checks passed |
 | Format | `.venv/bin/ruff format --check app tests platform_app tests_platform tests_e2e` | All formatted |

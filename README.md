@@ -41,6 +41,7 @@ errors. See the [final verification report](FINAL_VERIFICATION_REPORT.md).
 ```bash
 sh scripts/start-demo.sh          # opens http://127.0.0.1:8001
 sh scripts/stop-demo.sh
+sh scripts/status.sh              # Git, endpoints, containers, public links
 ```
 
 See [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) for the five-minute walkthrough,

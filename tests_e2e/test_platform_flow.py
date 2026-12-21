@@ -2,9 +2,18 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from pathlib import Path
 
-SHOTS = Path(__file__).resolve().parent.parent / "docs" / "screenshots-platform"
+# Keep generated screenshots out of the repository by default. Set this env
+# var when deliberately replacing the curated screenshots in docs/.
+SHOTS = Path(
+    os.getenv(
+        "CLOUDTASKOPS_E2E_SCREENSHOTS",
+        str(Path(tempfile.gettempdir()) / "cloudtaskops-e2e-screenshots"),
+    )
+)
 
 
 def test_full_user_journey(page, server):
