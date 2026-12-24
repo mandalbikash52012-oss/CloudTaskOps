@@ -19,22 +19,26 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 ![Docker](https://img.shields.io/badge/Docker-multi--stage-blue)
 ![Prometheus](https://img.shields.io/badge/Prometheus-metrics-orange)
 
-> **Authenticated platform v2.0.0:** a separate PostgreSQL-backed application
-> with users, workspaces, projects, kanban tasks, incidents, SSRF-safe service
-> monitoring, background jobs, OpenAPI/Swagger, Prometheus/Grafana/Loki, local
-> Mailpit email and a versioned REST API. Merged into `main` via PR #2 on
-> 2026-12-14 and released as [`v2.0.0`](https://github.com/mandalbikash52012-oss/CloudTaskOps/releases/tag/v2.0.0);
-> CI is green. It is **not publicly deployed** — the live demo still serves
-> read-only v1; switching Render requires the manual dashboard steps below.
-> See [`RELEASE_NOTES_v2.0.0.md`](RELEASE_NOTES_v2.0.0.md),
-> [`docs/PLATFORM.md`](docs/PLATFORM.md) and
-> [`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md).
+> **Status:** `v2.0.0` is merged to `main` with green CI and ready for zero-cost deployment (`render.demo.yaml`); the live public URL currently serves read-only `v1`.
 
-**Verified locally:** 91 v1 tests, 62 v2 tests, 6 Playwright E2E tests; Ruff,
+| Feature | v1 (Live Read-Only Demo) | v2.0.0 Platform (Ready for Deploy) |
+| :--- | :--- | :--- |
+| **Database** | SQLite (`sqlite3`) | PostgreSQL |
+| **Auth & Roles** | None (read-only public demo) | Users, workspaces, authenticated sessions |
+| **Core Features** | Task CRUD, filters, stats | Projects, Kanban tasks, incidents, SSRF-safe service monitoring, background jobs |
+| **API & Docs** | REST API + JSON envelopes | Versioned REST API + OpenAPI/Swagger |
+| **Observability** | Prometheus + Grafana | Prometheus, Grafana, Loki + local Mailpit email |
+| **Automated Tests** | 91 unit/API tests | 65 unit/API tests + 6 Playwright E2E tests |
+
+![CloudTaskOps public read-only demo — overview dashboard](docs/screenshots/public-demo/overview.png)
+*Public read-only demo — overview dashboard with genuine database-derived metrics.*
+
+![CloudTaskOps public read-only demo — Kanban task board](docs/screenshots/public-demo/board.png)
+*Public read-only demo — Kanban task board with clearly labelled sample tasks.*
+
+**Verified locally:** 91 v1 tests, 65 v2 tests, 6 Playwright E2E tests (162 total); Ruff,
 pip-audit, Gitleaks and Trivy clean. Staged local load: 10/25/50 users, 0
 errors. See the [final verification report](FINAL_VERIFICATION_REPORT.md).
-
-![CloudTaskOps v2 overview, light theme](docs/screenshots/v2-overview-light.png)
 
 ### Run the v2 demo
 
@@ -51,16 +55,20 @@ recommendation.
 
 A **zero-cost public v2 showcase** is prepared in [`render.demo.yaml`](render.demo.yaml)
 and [`docs/PUBLIC_DEMO.md`](docs/PUBLIC_DEMO.md). It is read-only, has no
-registration, no managed database, no worker and no exposed admin interfaces.
-It was tested locally under a 512 MB limit but has **not** been deployed; the
-live website still serves v1. Screenshots: [`docs/screenshots/public-demo/`](docs/screenshots/public-demo/).
-Safe merge instructions: [`docs/MERGE_PLAN.md`](docs/MERGE_PLAN.md). The merge is complete; the Render change requires dashboard access — exact steps in [`docs/RENDER_MANUAL_STEPS.md`](docs/RENDER_MANUAL_STEPS.md), with the pre-change backup in [`docs/DEPLOYMENT_BACKUP.md`](docs/DEPLOYMENT_BACKUP.md).
+registration, no managed database, no worker and no exposed admin interfaces,
+and was tested locally under a 512 MB limit. Screenshots:
+[`docs/screenshots/public-demo/`](docs/screenshots/public-demo/). Release notes:
+[`RELEASE_NOTES_v2.0.0.md`](RELEASE_NOTES_v2.0.0.md),
+[`docs/PLATFORM.md`](docs/PLATFORM.md) and
+[`PLATFORM_VERIFICATION.md`](PLATFORM_VERIFICATION.md). Safe merge instructions:
+[`docs/MERGE_PLAN.md`](docs/MERGE_PLAN.md); exact Render dashboard steps:
+[`docs/RENDER_MANUAL_STEPS.md`](docs/RENDER_MANUAL_STEPS.md), with the pre-change
+backup in [`docs/DEPLOYMENT_BACKUP.md`](docs/DEPLOYMENT_BACKUP.md).
 
 ## Quick start
 
 ```bash
-git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git
-cd CloudTaskOps
+git clone https://github.com/mandalbikash52012-oss/CloudTaskOps.git && cd CloudTaskOps
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-dev.txt
 python run.py
@@ -213,7 +221,7 @@ use.
 
 ## Known limitations
 
-- No authentication, rate limiting, audit trail or per-user ownership.
+- **v1 demo only:** no authentication, rate limiting, audit trail or per-user ownership; these are implemented in v2.0.0.
 - SQLite is single-file; free-tier restarts reset data and multiple replicas
   would need PostgreSQL.
 - Prometheus counters are in-process, so the image uses one Gunicorn worker.
