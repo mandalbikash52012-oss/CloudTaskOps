@@ -16,6 +16,17 @@
     <button class="btn btn-primary" type="submit">Update incident</button>
   </form>
 </section>
+<section class="card ai-triage-card">
+  <div class="card-head">
+    <div>
+      <h2>AI Incident Triage &amp; Summary</h2>
+      <p>Optional Gemini analysis with a deterministic offline demo fallback. Read-only: no records are changed.</p>
+    </div>
+    <button class="btn btn-secondary" type="button" id="ai-triage-button"
+            data-triage-url="{{ url_for('platform_api_v2.incident_triage', incident_id=incident.id) }}">Analyze with AI</button>
+  </div>
+  <div id="ai-triage-result" hidden aria-live="polite"></div>
+</section>
 <section class="grid grid-2">
   <div class="card">
     <h2>Timeline</h2>
@@ -39,4 +50,5 @@
     </form>
   </div>
 </section>
+<script src="{{ url_for('platform.static', filename='js/ai_triage.js') }}" defer></script>
 {% endblock %}

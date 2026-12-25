@@ -354,6 +354,38 @@ paths:
           description: Invalid signature
         "503":
           description: Webhook secret not configured
+  /api/v2/incidents/{incident_id}/triage:
+    post:
+      tags: [incidents]
+      summary: AI incident triage and summary (read-only)
+      description: |
+        Returns a 2-sentence summary, suggested severity and three troubleshooting
+        steps. Uses Gemini when `GEMINI_API_KEY` is configured, otherwise returns a
+        deterministic offline heuristic summary with no external network calls.
+        Never modifies the database. Accepts a bearer API token, or an authenticated
+        session with an `X-CSRF-Token` header; allowed anonymously in public demo mode.
+      parameters:
+        - name: incident_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Triage summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    $ref: "#/components/schemas/IncidentTriage"
+        "401":
+          description: Authentication required
+        "403":
+          description: Workspace access denied
+        "404":
+          description: Incident not found
 components:
   securitySchemes:
     bearerAuth:
@@ -446,3 +478,21 @@ components:
         owner_id:
           type: integer
           nullable: true
+    IncidentTriage:
+      type: object
+      required: [incident_id, summary, suggested_severity, troubleshooting_steps, source]
+      properties:
+        incident_id: { type: integer }
+        summary: { type: string }
+        suggested_severity:
+          type: string
+          enum: [low, medium, high, critical]
+        troubleshooting_steps:
+          type: array
+          items: { type: string }
+          minItems: 3
+          maxItems: 3
+        source:
+          type: string
+          enum: [gemini, fallback]
+        label: { type: string, example: "Offline Demo Mode (no API key configured)" }

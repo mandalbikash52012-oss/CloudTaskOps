@@ -53,6 +53,8 @@ class PlatformConfig:
     WEBHOOK_WORKSPACE_ID: int | None = None
     PUBLIC_DEMO: bool = False
     PUBLIC_DEMO_EMAIL: str = "public-demo@cloudtaskops.local"
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     # Incident severity escalation threshold and data-retention window (days).
     ESCALATION_MINUTES: int = 60
     RETENTION_DAYS: int = 90
@@ -84,6 +86,8 @@ def load_config(overrides: dict[str, Any] | None = None) -> PlatformConfig:
         WEBHOOK_WORKSPACE_ID=int(os.getenv("WEBHOOK_WORKSPACE_ID", "0")) or None,
         PUBLIC_DEMO=_bool("PUBLIC_DEMO", False),
         PUBLIC_DEMO_EMAIL=os.getenv("PUBLIC_DEMO_EMAIL", PlatformConfig.PUBLIC_DEMO_EMAIL),
+        GEMINI_API_KEY=os.getenv("GEMINI_API_KEY") or None,
+        GEMINI_MODEL=os.getenv("GEMINI_MODEL", PlatformConfig.GEMINI_MODEL),
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
     )
     return replace(config, **overrides) if overrides else config

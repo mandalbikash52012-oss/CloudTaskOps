@@ -46,10 +46,12 @@ def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:
             return None
 
     from .api import api_bp
+    from .api_v2 import api_v2_bp
     from .web import web_bp
 
     app.register_blueprint(web_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(api_v2_bp)
 
     @app.before_request
     def _public_demo_guard():
@@ -64,7 +66,10 @@ def create_platform_app(overrides: dict[str, Any] | None = None) -> Flask:
             "platform_api.github_webhook",
             "platform_api.openapi_json",
         }
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        read_only_analysis = (
+            request.method == "POST" and request.endpoint == "platform_api_v2.incident_triage"
+        )
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not read_only_analysis:
             return jsonify(
                 {
                     "success": False,

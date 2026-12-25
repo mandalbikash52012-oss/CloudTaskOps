@@ -28,7 +28,7 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 | **Core Features** | Task CRUD, filters, stats | Projects, Kanban tasks, incidents, SSRF-safe service monitoring, background jobs |
 | **API & Docs** | REST API + JSON envelopes | Versioned REST API + OpenAPI/Swagger |
 | **Observability** | Prometheus + Grafana | Prometheus, Grafana, Loki + local Mailpit email |
-| **Automated Tests** | 91 unit/API tests | 65 unit/API tests + 6 Playwright E2E tests |
+| **Automated Tests** | 91 unit/API tests | 79 unit/API tests + 6 Playwright E2E tests |
 
 ![CloudTaskOps public read-only demo — overview dashboard](docs/screenshots/public-demo/overview.png)
 *Public read-only demo — overview dashboard with genuine database-derived metrics.*
@@ -36,7 +36,7 @@ demonstration, and local Kubernetes/Terraform/monitoring examples.
 ![CloudTaskOps public read-only demo — Kanban task board](docs/screenshots/public-demo/board.png)
 *Public read-only demo — Kanban task board with clearly labelled sample tasks.*
 
-**Verified locally:** 91 v1 tests, 65 v2 tests, 6 Playwright E2E tests (162 total); Ruff,
+**Verified locally:** 91 v1 tests, 79 v2 tests, 6 Playwright E2E tests (176 total); Ruff,
 pip-audit, Gitleaks and Trivy clean. Staged local load: 10/25/50 users, 0
 errors. See the [final verification report](FINAL_VERIFICATION_REPORT.md).
 
@@ -93,6 +93,7 @@ mutation with HTTP 403.
 - **Security:** parameterised SQL, strict CSP, secure headers, per-session CSRF
   tokens, optional API key, 1 MiB request limit, secure session cookies and a
   read-only public demo mode.
+- **Applied GenAI (v2.0.0):** optional Gemini incident triage with a deterministic offline demo fallback (no API key required).
 - **Delivery:** multi-stage non-root image, GitHub Actions quality gates,
   Prometheus/Grafana dashboard, Minikube manifests, Terraform demonstration and
   a Render Blueprint with manual deployment.
